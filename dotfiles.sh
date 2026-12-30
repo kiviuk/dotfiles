@@ -13,6 +13,7 @@ MAX_FILE_BYTES=$((5 * 1024 * 1024))
 # Each entry is "<path under $HOME>|<path under repo>".
 # The package name is the first path segment on the repo side.
 MOVES=(
+  "bin|bin/bin"
   ".zshrc|zsh/.zshrc"
   ".zshenv|zsh/.zshenv"
   ".zprofile|zsh/.zprofile"
