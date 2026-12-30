@@ -1,0 +1,194 @@
+/* Deep Obsidian + Ice-Sky patch for nm-connection-editor. */
+
+window.background,
+window.background:backdrop,
+dialog.background,
+dialog.background:backdrop {
+  background-color: #0d1724;
+  color: #cbd5e1;
+}
+
+scrolledwindow,
+scrolledwindow:backdrop,
+scrolledwindow.frame,
+scrolledwindow.frame:backdrop {
+  background-color: #0d1724;
+  border: none;
+}
+
+scrolledwindow junction:backdrop {
+  background-color: #0d1724;
+  border-image-source: none;
+}
+
+searchbar > revealer > box,
+searchbar > revealer > box:backdrop {
+  background-color: #0d1724;
+  border-bottom: 1px solid #2e3b4e;
+  box-shadow: none;
+}
+
+/* TreeView Canvas & Selection */
+treeview.view,
+treeview.view:backdrop {
+  background-color: #0d1724;
+  color: #cbd5e1;
+  outline: none;
+}
+
+treeview.view:hover,
+treeview.view:backdrop:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+treeview.view:selected,
+treeview.view:selected:focus,
+treeview.view:selected:backdrop,
+treeview.view:backdrop:selected {
+  background-color: rgba(56, 189, 248, 0.14);
+  background-image: none;
+  color: #f8fafc;
+  outline: none;
+}
+
+treeview.view.expander,
+treeview.view.expander:backdrop {
+  color: #64748b;
+}
+
+treeview.view.expander:selected,
+treeview.view.expander:selected:backdrop {
+  color: #38bdf8;
+}
+
+/* Column Headers (Name | Last Used) */
+treeview.view header button,
+treeview.view header button:backdrop {
+  background-color: #111722;
+  background-image: none;
+  color: #94a3b8;
+  border: none;
+  border-bottom: 1px solid #2a3648;
+  border-right: 1px solid #202a38;
+  box-shadow: none;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+
+treeview.view header button:hover,
+treeview.view header button:backdrop:hover {
+  background-color: #18202c;
+  color: #f8fafc;
+}
+
+/* Bottom Inline Toolbar ([ + ] [ - ] [ ⚙ ]) */
+toolbar.inline-toolbar,
+toolbar.inline-toolbar:backdrop,
+.inline-toolbar,
+.inline-toolbar:backdrop {
+  background-color: #18202c;
+  background-image: none;
+  border: none;
+  border-top: 1px solid #2e3b4e;
+  padding: 6px 8px;
+}
+
+.inline-toolbar button,
+.inline-toolbar button:backdrop,
+.inline-toolbar toolbutton > button,
+.inline-toolbar toolbutton > button:backdrop,
+.inline-toolbar .linked > button,
+.inline-toolbar .linked > button:backdrop {
+  background-color: #101622;
+  background-image: none;
+  color: #cbd5e1;
+  border: 1px solid #2e3b4e;
+  box-shadow: none;
+}
+
+.inline-toolbar button:hover,
+.inline-toolbar button:backdrop:hover,
+.inline-toolbar toolbutton > button:hover,
+.inline-toolbar toolbutton > button:backdrop:hover,
+.inline-toolbar .linked > button:hover,
+.inline-toolbar .linked > button:backdrop:hover {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.32);
+  color: #f8fafc;
+}
+
+.inline-toolbar button:disabled,
+.inline-toolbar button:backdrop:disabled,
+.inline-toolbar toolbutton > button:disabled,
+.inline-toolbar toolbutton > button:backdrop:disabled,
+.inline-toolbar .linked > button:disabled,
+.inline-toolbar .linked > button:backdrop:disabled {
+  background-color: #0e131d;
+  color: #475569;
+  border-color: #202a38;
+}
+
+/* Sub-dialogs when editing a connection (Tabs, Inputs, Buttons) */
+notebook > header,
+notebook > header:backdrop {
+  background-color: #151b26;
+  border-bottom: 1px solid #2e3b4e;
+}
+
+notebook > header tab,
+notebook > header tab:backdrop {
+  color: #94a3b8;
+  padding: 6px 12px;
+}
+
+notebook > header tab:checked,
+notebook > header tab:backdrop:checked {
+  color: #f8fafc;
+  border-bottom: 2px solid #38bdf8;
+}
+
+notebook > stack,
+notebook > stack:backdrop,
+notebook > stack:not(:only-child):backdrop {
+  background-color: #0a0d13;
+}
+
+dialog entry,
+dialog entry:backdrop,
+window entry,
+window entry:backdrop {
+  background-color: #0a0e14;
+  background-image: none;
+  color: #e2eef9;
+  border: 1px solid #2e3b4e;
+  border-radius: 6px;
+  box-shadow: none;
+  caret-color: #38bdf8;
+}
+
+dialog entry:focus,
+dialog entry:focus:backdrop,
+window entry:focus,
+window entry:focus:backdrop {
+  border-color: rgba(56, 189, 248, 0.50);
+}
+
+dialog button,
+dialog button:backdrop,
+window button,
+window button:backdrop {
+  background-color: #151b26;
+  background-image: none;
+  color: #cbd5e1;
+  border: 1px solid #2e3b4e;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+dialog button:hover,
+dialog button:backdrop:hover,
+window button:hover,
+window button:backdrop:hover {
+  background-color: #1d2636;
+  color: #f8fafc;
+}

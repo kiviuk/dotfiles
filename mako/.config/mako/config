@@ -1,0 +1,8 @@
+default-timeout=1500
+
+[app-name="blueman" actionable]
+default-timeout=0
+width=420
+height=180
+on-button-left=invoke-action confirm
+on-button-right=invoke-action deny

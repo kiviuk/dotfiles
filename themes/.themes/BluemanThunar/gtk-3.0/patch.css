@@ -1,0 +1,362 @@
+/* Thunar-style dark palette for Blueman Manager only. */
+
+window.background:not(.popup),
+window.background:not(.popup):backdrop,
+dialog.background,
+dialog.background:backdrop {
+  background-color: #070a0f;
+  color: #cbd5e1;
+}
+
+/* Top chrome: menubar and primary toolbar (#18202c). */
+menubar,
+menubar:backdrop {
+  background-color: #18202c;
+  background-image: none;
+  color: #cbd5e1;
+  border-bottom: 1px solid #253040;
+  padding: 2px 4px;
+  box-shadow: none;
+}
+
+menubar > menuitem {
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: #cbd5e1;
+}
+
+menubar > menuitem:hover {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #f8fafc;
+}
+
+toolbar,
+toolbar.primary-toolbar,
+.primary-toolbar,
+toolbar:backdrop {
+  background-color: #18202c;
+  background-image: none;
+  border-bottom: 1px solid #2e3b4e;
+  padding: 6px 8px;
+  box-shadow: none;
+}
+
+toolbar button,
+toolbar toolbutton > button,
+toolbar .linked > button {
+  background-color: transparent;
+  background-image: none;
+  color: #cbd5e1;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+toolbar button:hover,
+toolbar toolbutton > button:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+toolbar button:disabled,
+toolbar toolbutton > button:disabled,
+toolbar button:backdrop:disabled {
+  background-color: transparent;
+  color: #475569;
+  border-color: transparent;
+}
+
+toolbar separator,
+toolbar separator:backdrop {
+  background-color: #2e3b4e;
+  background-image: none;
+  min-width: 1px;
+}
+
+/* Main file canvas (#070a0f). */
+scrolledwindow,
+scrolledwindow.frame,
+scrolledwindow:backdrop,
+scrolledwindow.frame:backdrop {
+  background-color: #070a0f;
+  border: none;
+}
+
+scrolledwindow junction,
+scrolledwindow junction:backdrop {
+  background-color: #070a0f;
+  border-color: #2e3b4e;
+}
+
+treeview.view,
+treeview.view:backdrop,
+treeview#ManagerDeviceList {
+  background-color: #070a0f;
+  color: #cbd5e1;
+  border: none;
+  outline: none;
+}
+
+treeview.view:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+treeview.view:selected,
+treeview.view:selected:focus,
+treeview.view:selected:backdrop {
+  background-color: rgba(56, 189, 248, 0.14);
+  background-image: none;
+  color: #f8fafc;
+  outline: none;
+}
+
+/* Bottom status bar (#18202c) and activity text. */
+window grid > scrolledwindow + box,
+window grid > scrolledwindow + box:backdrop {
+  background-color: #18202c;
+  background-image: none;
+  color: #94a3b8;
+  border-top: 1px solid #2e3b4e;
+  padding: 4px 10px;
+  box-shadow: none;
+}
+
+window grid > scrolledwindow + box box,
+window grid > scrolledwindow + box image,
+window grid > scrolledwindow + box label,
+window grid > scrolledwindow + box separator {
+  background-color: transparent;
+  background-image: none;
+  color: #94a3b8;
+  border-color: #2e3b4e;
+  box-shadow: none;
+}
+
+progressbar#ManagerProgressbar {
+  background-color: transparent;
+  background-image: none;
+  color: #94a3b8;
+}
+
+progressbar#ManagerProgressbar trough {
+  background-color: #101622;
+  background-image: none;
+  border: 1px solid #2e3b4e;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+progressbar#ManagerProgressbar progress {
+  background-color: #38bdf8;
+  background-image: none;
+  border-radius: 6px;
+}
+
+progressbar#ManagerProgressbar text {
+  color: #94a3b8;
+}
+
+/* Info bar. */
+infobar#MessageArea {
+  background-color: #151b26;
+  background-image: none;
+  color: #cbd5e1;
+  border-bottom: 1px solid #2e3b4e;
+  box-shadow: none;
+}
+
+infobar#MessageArea button {
+  background-color: #101622;
+  background-image: none;
+  color: #cbd5e1;
+  border: 1px solid #2e3b4e;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+infobar#MessageArea button:hover {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.32);
+  color: #f8fafc;
+}
+
+/* Bluetooth power switch. */
+switch {
+  background-color: #101622;
+  background-image: none;
+  border: 1px solid #2e3b4e;
+  color: transparent;
+  box-shadow: none;
+}
+
+switch:checked {
+  background-color: #38bdf8;
+  background-image: none;
+  border-color: #38bdf8;
+  box-shadow: none;
+}
+
+switch slider {
+  background-color: #cbd5e1;
+  background-image: none;
+  border: 1px solid rgba(15, 23, 42, 0.45);
+  box-shadow: none;
+}
+
+switch:checked slider {
+  background-color: #f8fafc;
+  background-image: none;
+  box-shadow: none;
+}
+
+switch:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+switch:disabled {
+  background-color: #0e131d;
+  background-image: none;
+  border-color: #202a38;
+  box-shadow: none;
+}
+
+switch:disabled slider {
+  background-color: #475569;
+  background-image: none;
+}
+
+/* Popup and context menus. */
+window.popup,
+window.popup.background,
+window.background.popup {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  outline: none;
+}
+
+window.popup decoration,
+window.background.popup decoration {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  border-radius: 8px;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+
+menu,
+.menu,
+.context-menu {
+  background-color: #101622;
+  background-image: none;
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9px;
+  padding: 5px;
+  box-shadow: none;
+  outline: none;
+}
+
+menu menuitem,
+.context-menu menuitem {
+  background-color: transparent;
+  background-image: none;
+  color: #cbd5e1;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+menu menuitem:hover,
+.context-menu menuitem:hover {
+  background-color: rgba(56, 189, 248, 0.15);
+  background-image: none;
+  border-color: rgba(56, 189, 248, 0.28);
+  color: #f8fafc;
+}
+
+menu menuitem accelerator,
+.context-menu menuitem accelerator {
+  color: #64748b;
+}
+
+menu menuitem:hover accelerator,
+.context-menu menuitem:hover accelerator {
+  color: #94a3b8;
+}
+
+menu menuitem:disabled,
+.menu menuitem:disabled,
+.context-menu menuitem:disabled {
+  color: #475569;
+  background-color: transparent;
+}
+
+menu separator,
+.menu separator,
+.context-menu separator {
+  background-color: #202a38;
+  background-image: none;
+  min-height: 1px;
+  margin: 4px 6px;
+}
+
+/* Dialog controls. */
+dialog entry,
+dialog entry:backdrop {
+  background-color: #0a0e14;
+  background-image: none;
+  color: #e2eef9;
+  border: 1px solid #2e3b4e;
+  border-radius: 6px;
+  box-shadow: none;
+  caret-color: #38bdf8;
+}
+
+dialog entry:focus {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+dialog button,
+dialog button:backdrop {
+  background-color: #151b26;
+  background-image: none;
+  color: #cbd5e1;
+  border: 1px solid #2e3b4e;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+dialog button:hover,
+dialog button:backdrop:hover {
+  background-color: #1d2636;
+  color: #f8fafc;
+}
+
+dialog button:disabled,
+dialog button:disabled:backdrop {
+  background-color: #0e131d;
+  color: #475569;
+  border-color: #202a38;
+}
+
+/* Scrollbars. */
+scrollbar {
+  background-color: transparent;
+  border: none;
+}
+
+scrollbar slider {
+  min-width: 5px;
+  min-height: 28px;
+  border-radius: 99px;
+  background-color: rgba(148, 163, 184, 0.25);
+  margin: 2px;
+}
+
+scrollbar slider:hover {
+  background-color: rgba(56, 189, 248, 0.55);
+}

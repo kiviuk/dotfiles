@@ -1,0 +1,104 @@
+#!/bin/bash
+# Recover outputs and DPMS after the system wakes from sleep.
+# Re-enable connected outputs that Hyprland lost during resume, then turn on
+# the displays that should be visible now. Keep eDP-1 off while the lid is
+# closed. Retry with a forced DPMS cycle if the first try is not lit.
+set -u
+
+EDP=eDP-1
+LID_STATE=/proc/acpi/button/lid/LID0/state
+
+log() {
+    logger -t hypr-resume "$@"
+}
+
+sleep 1
+
+# Do not delay display recovery while Bluetooth reconnects.
+setsid -f /usr/bin/bash /home/mobe/.local/bin/hypr-bluetooth >/dev/null 2>&1 || true
+
+lid_closed() {
+    grep -qs closed "$LID_STATE" 2>/dev/null
+}
+
+connected_outputs() {
+    local status name
+    for status in /sys/class/drm/card*-*/status; do
+        [ -r "$status" ] || continue
+        grep -qs '^connected' "$status" || continue
+        name=$(basename "$(dirname "$status")" | sed -E 's/^card[0-9]+-//')
+        printf '%s\n' "$name"
+    done
+}
+
+required_outputs() {
+    local closed=0 name
+    lid_closed && closed=1
+    while IFS= read -r name; do
+        [ -n "$name" ] || continue
+        if [ "$closed" = 1 ] && [ "$name" = "$EDP" ]; then
+            continue
+        fi
+        printf '%s\n' "$name"
+    done < <(connected_outputs)
+}
+
+dpms_required() {
+    local action="$1" name
+    while IFS= read -r name; do
+        [ -n "$name" ] || continue
+        timeout 5 hyprctl dispatch \
+            "hl.dsp.dpms({action=\"$action\", monitor=\"$name\"})" \
+            >/dev/null 2>&1 || true
+    done < <(required_outputs)
+}
+
+outputs_ready() {
+    local monitors="$1" closed=0 name
+    [ -n "$monitors" ] || return 1
+    lid_closed && closed=1
+    while IFS= read -r name; do
+        [ -n "$name" ] || continue
+        if ! printf '%s' "$monitors" |
+            jq -e --arg name "$name" 'any(.[]; .name == $name)' >/dev/null 2>&1; then
+            return 1
+        fi
+        if [ "$closed" = 1 ] && [ "$name" = "$EDP" ]; then
+            continue
+        fi
+        if ! printf '%s' "$monitors" |
+            jq -e --arg name "$name" \
+                'any(.[]; .name == $name and (.dpmsStatus // false))' >/dev/null 2>&1; then
+            return 1
+        fi
+    done < <(connected_outputs)
+    return 0
+}
+
+for attempt in 1 2 3 4 5; do
+    /usr/bin/bash /home/mobe/.local/bin/hypr-lid-workspace --refresh \
+        >/dev/null 2>&1 || true
+
+    # Force a fresh commit for the visible outputs.  On resume, Hyprland can
+    # report DPMS as on while the monitor still shows no signal.
+    dpms_required off
+    sleep 0.5
+    dpms_required on
+    sleep 0.5
+
+    monitors=$(timeout 5 hyprctl monitors -j 2>/dev/null || true)
+    if outputs_ready "$monitors"; then
+        if [ "$attempt" -gt 1 ]; then
+            log "displays recovered on attempt $attempt"
+        else
+            log "displays recovered"
+        fi
+        exit 0
+    fi
+
+    log "displays not ready after resume (attempt $attempt); retrying"
+    sleep 2
+done
+
+log "displays did not recover after resume"
+exit 1

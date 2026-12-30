@@ -1,0 +1,16 @@
+# Python bytecode
+__pycache__/
+*.pyc
+
+# tmux plugins (installed by TPM)
+tmux/.config/tmux/plugins/
+
+# compiled picker binary
+picker/.config/picker/picker
+
+# desktop database caches
+applications/.local/share/applications/*.cache
+
+# local secrets (never commit)
+rclone/
+wayvnc/

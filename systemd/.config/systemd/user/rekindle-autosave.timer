@@ -1,0 +1,11 @@
+[Unit]
+Description=rekindle: autosave the Hyprland session every few minutes
+Documentation=https://github.com/Tjabooo/rekindle
+
+[Timer]
+OnStartupSec=2min
+OnUnitActiveSec=3min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=Helium Pi Bridge local ACP host
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env node %h/Projects/helium-extensions/helium-pi-bridge/bridge/server.mjs
+Restart=on-failure
+RestartSec=2
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PI_BRIDGE_MODEL=github-copilot/claude-haiku-5.5
+Environment=PI_BRIDGE_THINKING=low
+
+[Install]
+WantedBy=default.target

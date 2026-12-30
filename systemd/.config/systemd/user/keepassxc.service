@@ -1,0 +1,18 @@
+[Unit]
+Description=KeePassXC password manager
+Documentation=https://keepassxc.org/docs/
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+Environment=LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+ExecStart=/usr/bin/keepassxc --minimized /home/mobe/Private/Passwords.kdbx
+Restart=always
+RestartSec=2
+TimeoutStopSec=10
+
+[Install]
+WantedBy=graphical-session.target

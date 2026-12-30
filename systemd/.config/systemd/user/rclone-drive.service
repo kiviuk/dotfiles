@@ -1,0 +1,14 @@
+[Unit]
+Description=Mount Google Drive at /home/mobe/Drive with rclone
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/home/mobe/.local/bin/rclone mount ggldrive: /home/mobe/Drive --vfs-cache-mode writes --dir-cache-time 1m --poll-interval 1m --vfs-cache-max-age 24h --vfs-cache-max-size 10G --cache-dir /home/mobe/.cache/rclone
+ExecStop=/usr/bin/fusermount3 -u /home/mobe/Drive
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

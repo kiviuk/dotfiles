@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart Hex when its keymap descriptor leak grows
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /home/mobe/bin/hex-descriptor-leakage-bandaid/hex-descriptor-leakage-bandaid.sh

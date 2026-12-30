@@ -1,0 +1,175 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 22,
+  "spacing": 4,
+  "modules-left": ["clock", "custom/mpv-now-playing", "custom/mpv-time", "custom/mpv-rewind", "custom/mpv-toggle", "custom/mpv-forward", "custom/mpv-volume", "custom/mpv-forward-long"],
+  "modules-center": ["hyprland/workspaces"],
+  "modules-right": ["custom/openrouter", "custom/divider-weather", "custom/weather", "pulseaudio", "custom/divider-network", "group/network-vpn", "custom/divider", "custom/bt-batt", "custom/kb-batt", "battery", "custom/divider-tray", "custom/audio", "tray", "custom/hex"],
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "on-click": "activate"
+  },
+  "clock": {
+    "format": "󰥔 {:%a %b %d  %H:%M}",
+    "tooltip-format": "{:%Y-%m-%d}"
+  },
+  "pulseaudio": {
+    "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "format": "{icon} {volume}%",
+    "tooltip-format": "Output volume: {volume}%",
+    "format-muted": "Muted",
+    "format-icons": {
+      "default": ["󰕿", "󰖀", "󰕾"]
+    }
+  },
+  "group/network-vpn": {
+    "orientation": "horizontal",
+    "modules": ["custom/network", "custom/nordvpn"]
+  },
+  "custom/network": {
+    "exec": "/usr/bin/python3 ~/.config/waybar/network-status.py",
+    "return-type": "json",
+    "interval": 5,
+    "format": "{}",
+    "on-click": "sh ~/.config/waybar/network-editor-toggle.sh"
+  },
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "tooltip-format": "Lenovo battery: {capacity}%"
+  },
+  "tray": {
+    "spacing": 8,
+    "ignore-list": ["nm-applet"],
+    "icons": {"hex": false, "network-info": "/home/mobe/.local/share/icons/hicolor/16x16/apps/nm-device-wired-secure.png"}
+  },
+  "custom/hex": {
+    "format": "{}",
+    "image-name": "anomaly.hex-symbolic",
+    "icon-size": 16,
+    "tooltip": false,
+    "on-click": "sh ~/.config/waybar/hex-toggle.sh"
+  },
+  "custom/divider": {
+    "format": "{}",
+    "exec": "printf '{\"text\":\"│\"}'",
+    "return-type": "json"
+  },
+  "custom/divider-network": {
+    "format": "{}",
+    "exec": "printf '{\"text\":\"│\"}'",
+    "return-type": "json"
+  },
+  "custom/divider-tray": {
+    "format": "{}",
+    "exec": "printf '{\"text\":\"│\"}'",
+    "return-type": "json"
+  },
+  "custom/divider-weather": {
+    "format": "{}",
+    "exec": "printf '{\"text\":\"│\"}'",
+    "return-type": "json"
+  },
+  "custom/bt-batt": {
+    "exec": "sh ~/.config/waybar/bt-batt.sh",
+    "return-type": "json",
+    "interval": 20,
+    "hide-empty-text": true,
+    "format": "{}"
+  },
+  "custom/kb-batt": {
+    "exec": "sh ~/.config/waybar/kb-batt.sh",
+    "return-type": "json",
+    "interval": 60,
+    "hide-empty-text": true,
+    "format": "{}"
+  },
+  "custom/audio": {
+    "format": "{}",
+    "exec": "printf '{\"text\":\"󰓃\",\"tooltip\":\"Audio settings\"}'",
+    "return-type": "json",
+    "on-click": "sh ~/.config/waybar/audio-hub-toggle.sh"
+  },
+  "custom/nordvpn": {
+    "exec": "/usr/bin/python3 ~/.config/waybar/nordvpn-menu.py status",
+    "return-type": "json",
+    "interval": 3,
+    "format": "{}",
+    "on-click": "/usr/bin/python3 ~/.config/waybar/nordvpn-menu.py pick"
+  },
+  "custom/weather": {
+    "exec": "/usr/bin/python3 ~/.config/waybar/weather-snapshot.py --json",
+    "return-type": "json",
+    "signal": 8,
+    "format": "{}",
+    "on-click": "/usr/bin/python3 ~/.config/waybar/weather-popup.py"
+  },
+  "custom/openrouter": {
+    "exec": "/usr/bin/python3 ~/.config/waybar/openrouter_usage.py bar",
+    "return-type": "json",
+    "interval": 5,
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "/usr/bin/python3 ~/.config/waybar/openrouter-popup.py"
+  },
+  "custom/mpv-now-playing": {
+    "exec": "sh ~/.config/waybar/mpv-waybar.sh now-playing",
+    "return-type": "json",
+    "interval": 1,
+    "hide-empty-text": true,
+    "format": "{}",
+    "on-click": "sh ~/.config/waybar/mpv-waybar.sh toggle",
+    "on-click-right": "sh ~/.config/waybar/mpv-waybar.sh next",
+    "on-click-middle": "sh ~/.config/waybar/mpv-waybar.sh prev"
+  },
+  "custom/mpv-time": {
+    "exec": "sh ~/.config/waybar/mpv-waybar.sh time",
+    "return-type": "json",
+    "interval": 1,
+    "hide-empty-text": true,
+    "format": "{}",
+    "tooltip": false
+  },
+  "custom/mpv-rewind": {
+    "exec": "sh ~/.config/waybar/mpv-waybar.sh button rewind",
+    "return-type": "json",
+    "interval": 2,
+    "hide-empty-text": true,
+    "format": "{}",
+    "on-click": "sh ~/.config/waybar/mpv-waybar.sh seek -120"
+  },
+  "custom/mpv-toggle": {
+    "exec": "sh ~/.config/waybar/mpv-waybar.sh button toggle",
+    "return-type": "json",
+    "interval": 1,
+    "hide-empty-text": true,
+    "format": "{}",
+    "on-click": "sh ~/.config/waybar/mpv-waybar.sh toggle"
+  },
+  "custom/mpv-forward": {
+    "exec": "sh ~/.config/waybar/mpv-waybar.sh button forward",
+    "return-type": "json",
+    "interval": 2,
+    "hide-empty-text": true,
+    "format": "{}",
+    "on-click": "sh ~/.config/waybar/mpv-waybar.sh seek 120"
+  },
+  "custom/mpv-volume": {
+    "exec": "sh ~/.config/waybar/mpv-waybar.sh volume-widget",
+    "return-type": "json",
+    "interval": 1,
+    "hide-empty-text": true,
+    "format": "{}",
+    "on-scroll-up": "sh ~/.config/waybar/mpv-waybar.sh volume-add 5",
+    "on-scroll-down": "sh ~/.config/waybar/mpv-waybar.sh volume-add -5"
+  },
+  "custom/mpv-forward-long": {
+    "exec": "sh ~/.config/waybar/mpv-waybar.sh button forward-long",
+    "return-type": "json",
+    "interval": 2,
+    "hide-empty-text": true,
+    "format": "{}",
+    "on-click": "sh ~/.config/waybar/mpv-waybar.sh seek 240"
+  }
+}

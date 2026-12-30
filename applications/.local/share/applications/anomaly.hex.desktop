@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Hex
+Comment=Local voice dictation
+Exec="/home/mobe/.local/bin/hex"
+Icon=anomaly.hex
+Terminal=false
+Categories=Utility;Accessibility;
+StartupNotify=true
+StartupWMClass=anomaly.hex
+X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2
+Actions=quit;
+X-Hex-Managed=true
+
+[Desktop Action quit]
+Name=Quit Hex
+Exec="/home/mobe/.local/bin/hex" quit

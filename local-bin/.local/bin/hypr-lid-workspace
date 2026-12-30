@@ -1,0 +1,245 @@
+#!/bin/bash
+# Keep monitors, backlight, and workspaces 1 and 2 in sync with the laptop lid.
+#   hypr-lid-workspace            run continuously (started by Hyprland)
+#   hypr-lid-workspace --refresh  reconcile once now (used after resume)
+#
+# Keep eDP-1 registered while the lid is closed. Blank it with per-output
+# DPMS, not by removing the output or setting the backlight to 0.
+# Removing eDP-1 before suspend made Hyprland/NVIDIA fail to bring it back
+# after resume, and a saved backlight of 0 makes the boot greeter dark.
+set -u
+
+refresh=0
+case "${1:-}" in
+    --refresh) refresh=1 ;;
+esac
+
+if [ "$refresh" = 0 ]; then
+    lock="${XDG_RUNTIME_DIR:-/tmp}/hypr-lid-workspace.lock"
+    exec 9>"$lock"
+    flock -n 9 || exit 0
+fi
+
+LID_STATE=/proc/acpi/button/lid/LID0/state
+WORKSPACE=1
+SECOND_WORKSPACE=2
+INTERNAL_MONITOR=eDP-1
+EXTERNAL_MONITOR=HDMI-A-1
+EDP_SCALE=1.5
+HDMI_SCALE=1
+
+log() {
+    logger -t hypr-lid-workspace "$@"
+}
+
+hyprctl_() {
+    timeout 5 hyprctl "$@"
+}
+
+monitor_exists() {
+    hyprctl_ monitors -j 2>/dev/null |
+        jq -e --arg monitor "$1" 'any(.[]; .name == $monitor)' >/dev/null 2>&1
+}
+
+monitor_dpms_on() {
+    hyprctl_ monitors -j 2>/dev/null |
+        jq -e --arg monitor "$1" \
+            'any(.[]; .name == $monitor and (.dpmsStatus // false))' >/dev/null 2>&1
+}
+
+drm_connected() {
+    grep -qs '^connected' /sys/class/drm/*-"$1"/status 2>/dev/null
+}
+
+workspace_on_monitor() {
+    hyprctl_ workspaces -j 2>/dev/null |
+        jq -e --arg workspace "$1" --arg monitor "$2" \
+            'any(.[]; ((.id | tostring) == $workspace) and .monitor == $monitor)' \
+            >/dev/null 2>&1
+}
+
+read_want() {
+    local state
+    state=$(cat "$LID_STATE" 2>/dev/null || true)
+    case "$state" in
+        *closed*) printf 'closed' ;;
+        *open*) printf 'open' ;;
+    esac
+}
+
+remember_scale() {
+    local scale
+    scale=$(hyprctl_ monitors -j 2>/dev/null |
+        jq -r --arg monitor "$1" \
+            '.[] | select(.name == $monitor) | .scale' | head -n1)
+    if [ -z "$scale" ] || [ "$scale" = "null" ]; then
+        return
+    fi
+    case "$1" in
+        "$INTERNAL_MONITOR") EDP_SCALE="$scale" ;;
+        "$EXTERNAL_MONITOR") HDMI_SCALE="$scale" ;;
+    esac
+}
+
+move_workspace() {
+    local monitor="$1"
+    if ! monitor_exists "$monitor"; then
+        return 1
+    fi
+    if workspace_on_monitor "$WORKSPACE" "$monitor"; then
+        return 0
+    fi
+    log "moving workspace $WORKSPACE to $monitor"
+    hyprctl_ dispatch \
+        "hl.dsp.workspace.move({workspace=\"$WORKSPACE\", monitor=\"$monitor\"})" \
+        >/dev/null 2>&1 || true
+    return 0
+}
+
+focus_external_fallback() {
+    local monitor
+    monitor=$(hyprctl_ activeworkspace -j 2>/dev/null |
+        jq -r '.monitor // empty' 2>/dev/null || true)
+    if [ "$monitor" = "$INTERNAL_MONITOR" ] && monitor_exists "$EXTERNAL_MONITOR"; then
+        log "focusing workspace $WORKSPACE on $EXTERNAL_MONITOR"
+        hyprctl_ dispatch "hl.dsp.focus({workspace=\"$WORKSPACE\"})" >/dev/null 2>&1 || true
+    fi
+}
+
+move_all_from_internal() {
+    local target="$1" failed=0 id windows
+
+    while IFS=$'\t' read -r id windows; do
+        [ -n "$id" ] || continue
+        if [ "${windows:-0}" -gt 0 ] || [ "$id" = "$WORKSPACE" ] || [ "$id" = "$SECOND_WORKSPACE" ]; then
+            log "moving workspace $id to $target"
+            hyprctl_ dispatch \
+                "hl.dsp.workspace.move({workspace=\"$id\", monitor=\"$target\"})" \
+                >/dev/null 2>&1 || failed=1
+        fi
+    done < <(hyprctl_ workspaces -j 2>/dev/null |
+        jq -r --arg monitor "$INTERNAL_MONITOR" \
+            '.[] | select(.monitor == $monitor and .id != null) | "\(.id)\t\(.windows // 0)"' \
+            2>/dev/null || true)
+
+    focus_external_fallback
+    return "$failed"
+}
+
+enable_monitor() {
+    local monitor="$1" scale="$2"
+    remember_scale "$monitor"
+    log "enabling $monitor scale=$scale"
+    hyprctl_ eval \
+        "hl.monitor({output=\"$monitor\", mode=\"preferred\", position=\"auto\", scale=$scale, disabled=false})" \
+        >/dev/null 2>&1 || true
+    for _ in $(seq 1 25); do
+        if monitor_exists "$monitor"; then
+            return 0
+        fi
+        sleep 0.2
+    done
+    log "failed to enable $monitor"
+    return 1
+}
+
+blank_internal() {
+    if ! monitor_exists "$INTERNAL_MONITOR"; then
+        return 0
+    fi
+    if ! monitor_dpms_on "$INTERNAL_MONITOR"; then
+        return 0
+    fi
+    log "turning off $INTERNAL_MONITOR"
+    hyprctl_ dispatch \
+        "hl.dsp.dpms({action=\"off\", monitor=\"$INTERNAL_MONITOR\"})" \
+        >/dev/null 2>&1 || true
+}
+
+unblank_internal() {
+    if ! monitor_exists "$INTERNAL_MONITOR"; then
+        return 1
+    fi
+    if monitor_dpms_on "$INTERNAL_MONITOR"; then
+        return 0
+    fi
+    log "turning on $INTERNAL_MONITOR"
+    hyprctl_ dispatch \
+        "hl.dsp.dpms({action=\"on\", monitor=\"$INTERNAL_MONITOR\"})" \
+        >/dev/null 2>&1 || true
+    for _ in $(seq 1 15); do
+        if monitor_dpms_on "$INTERNAL_MONITOR"; then
+            return 0
+        fi
+        sleep 0.2
+    done
+    log "failed to turn on $INTERNAL_MONITOR"
+    return 1
+}
+
+reconcile() {
+    local want="$1" last="$2" failed=0
+
+    # A connected output can be missing in Hyprland after resume.
+    if drm_connected "$EXTERNAL_MONITOR" && ! monitor_exists "$EXTERNAL_MONITOR"; then
+        enable_monitor "$EXTERNAL_MONITOR" "$HDMI_SCALE" || failed=1
+    fi
+
+    # Keep the internal panel registered even while the lid is closed, so its
+    # modeset stays active across system suspend.
+    if drm_connected "$INTERNAL_MONITOR" && ! monitor_exists "$INTERNAL_MONITOR"; then
+        enable_monitor "$INTERNAL_MONITOR" "$EDP_SCALE" || failed=1
+    fi
+
+    if [ "$want" = closed ]; then
+        if monitor_exists "$EXTERNAL_MONITOR"; then
+            move_all_from_internal "$EXTERNAL_MONITOR" || failed=1
+            if ! workspace_on_monitor "$WORKSPACE" "$EXTERNAL_MONITOR"; then
+                move_workspace "$EXTERNAL_MONITOR" || failed=1
+            fi
+        fi
+        blank_internal
+    elif [ "$want" = open ]; then
+        unblank_internal || failed=1
+        if [ "$failed" = 0 ] && { [ "$want" != "$last" ] || [ "$refresh" = 1 ]; }; then
+            move_workspace "$INTERNAL_MONITOR" || true
+        fi
+    fi
+
+    return "$failed"
+}
+
+if [ "$refresh" = 1 ]; then
+    want=$(read_want)
+    [ -n "$want" ] || exit 0
+    reconcile "$want" ""
+    exit $?
+fi
+
+last=""
+last_tick=$(date +%s)
+while true; do
+    now=$(date +%s)
+    resumed=0
+    if [ $((now - last_tick)) -gt 10 ]; then
+        resumed=1
+        log "resumed from sleep"
+    fi
+    last_tick=$now
+
+    want=$(read_want)
+    if [ -n "$want" ]; then
+        if [ "$resumed" = 1 ]; then
+            last=""
+            if monitor_exists "$EXTERNAL_MONITOR"; then
+                hyprctl_ dispatch \
+                    "hl.dsp.dpms({action=\"on\", monitor=\"$EXTERNAL_MONITOR\"})" \
+                    >/dev/null 2>&1 || true
+            fi
+        fi
+        if reconcile "$want" "$last"; then
+            last="$want"
+        fi
+    fi
+    sleep 1
+done

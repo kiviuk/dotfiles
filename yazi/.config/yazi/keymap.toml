@@ -1,0 +1,9 @@
+[[mgr.prepend_keymap]]
+on = "<Esc>"
+run = "quit"
+desc = "Quit the process"
+
+[[mgr.prepend_keymap]]
+on = "q"
+run = "noop"
+desc = "Disable default quit key"

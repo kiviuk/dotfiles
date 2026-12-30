@@ -1,0 +1,313 @@
+/* ==========================================================================
+   THUNAR — Stronger Chrome vs. Canvas Separation
+   ========================================================================== */
+window.thunar {
+  background-color: #070a0f;
+  color: #cbd5e1;
+}
+
+/* Top Chrome: Menubar + Toolbar (#18202c) */
+window.thunar menubar {
+  background-color: #18202c;
+  background-image: none;
+  color: #cbd5e1;
+  border-bottom: 1px solid #253040;
+  padding: 2px 4px;
+}
+
+window.thunar menubar > menuitem:hover {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #f8fafc;
+  border-radius: 5px;
+}
+
+window.thunar menu {
+  background-color: #151b26;
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: none;
+  outline: none;
+  outline-width: 0;
+}
+
+window.thunar menu menuitem {
+  border-radius: 5px;
+  padding: 5px 10px;
+}
+
+window.thunar menu menuitem:hover {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #f8fafc;
+}
+
+window.thunar toolbar,
+window.thunar .primary-toolbar,
+window.thunar toolbar#location-toolbar {
+  background-color: #18202c;
+  background-image: none;
+  border-bottom: 1px solid #2e3b4e;
+  padding: 6px 8px;
+}
+
+window.thunar toolbar#location-toolbar button {
+  background-color: transparent;
+  background-image: none;
+  color: #cbd5e1;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+window.thunar toolbar#location-toolbar button image {
+  -gtk-icon-transform: scale(0.88);
+}
+
+window.thunar toolbar#location-toolbar button:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+/* Recessed location entry (#0a0e14 inside #18202c toolbar) */
+window.thunar #location-toolbar entry,
+window.thunar #location-toolbar entry:backdrop,
+window.thunar toolbar#location-toolbar entry {
+  background-color: #0a0e14;
+  background-image: none;
+  color: #e2eef9;
+  border: 1px solid #2e3b4e;
+  border-radius: 6px;
+  padding: 4px 10px;
+  box-shadow: none;
+  caret-color: #38bdf8;
+}
+
+window.thunar #location-toolbar entry:focus {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+/* Panel Divider */
+window.thunar paned > separator {
+  background-color: #2e3b4e;
+  background-image: none;
+  min-width: 1px;
+}
+
+/* Left Sidebar (#151b26 — stronger tonal lift over #070a0f canvas) */
+window.thunar scrolledwindow.sidebar,
+window.thunar .sidebar .view,
+window.thunar .shortcuts-pane .view,
+window.thunar .sidebar treeview.view {
+  background-color: #151b26;
+  color: #cbd5e1;
+  border: none;
+  outline: none;
+}
+
+window.thunar scrolledwindow.sidebar {
+  border-right: 1px solid #2e3b4e;
+}
+
+window.thunar .sidebar .view:hover,
+window.thunar .shortcuts-pane .view:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+
+window.thunar .sidebar .view:selected,
+window.thunar .sidebar .view:selected:focus,
+window.thunar .sidebar .view:selected:backdrop,
+window.thunar .shortcuts-pane .view:selected,
+window.thunar .shortcuts-pane .view:selected:backdrop {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #f8fafc;
+  font-weight: 500;
+}
+
+/* Main File Canvas (#070a0f — deepest backdrop) */
+window.thunar notebook stack > scrolledwindow.standard-view,
+window.thunar scrolledwindow.standard-view {
+  background-color: #070a0f;
+  border: none;
+}
+
+window.thunar .standard-view treeview.view,
+window.thunar .standard-view widget.view {
+  background-color: #070a0f;
+  color: #cbd5e1;
+  outline: none;
+}
+
+window.thunar .standard-view treeview.view:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+window.thunar .standard-view treeview.view:selected,
+window.thunar .standard-view treeview.view:selected:focus,
+window.thunar .standard-view treeview.view:selected:backdrop,
+window.thunar .standard-view widget.view:selected,
+window.thunar .standard-view widget.view:selected:backdrop {
+  background-color: rgba(56, 189, 248, 0.14);
+  color: #f8fafc;
+  outline: none;
+}
+
+/* Column Header Strip (#111722) */
+window.thunar .standard-view treeview.view header button {
+  background-color: #111722;
+  background-image: none;
+  color: #94a3b8;
+  border: none;
+  border-bottom: 1px solid #2a3648;
+  border-right: 1px solid #202a38;
+  box-shadow: none;
+  font-weight: 600;
+  padding: 5px 8px;
+}
+
+window.thunar .standard-view treeview.view header button:hover {
+  background-color: #18202c;
+  color: #f8fafc;
+}
+
+/* Bottom Statusbar (#18202c — one continuous full-width bar) */
+window.thunar grid > widget {
+  background-color: #18202c;
+  background-image: none;
+  border-top: 1px solid #2e3b4e;
+}
+
+window.thunar statusbar,
+window.thunar statusbar box,
+window.thunar statusbar frame,
+window.thunar statusbar frame > border,
+window.thunar statusbar label {
+  background-color: #18202c;
+  background-image: none;
+  color: #94a3b8;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  outline-width: 0;
+}
+
+window.thunar statusbar {
+  border-top: 1px solid #2e3b4e;
+  padding: 4px 10px;
+}
+
+/* Scrollbars */
+window.thunar scrollbar {
+  background-color: transparent;
+  border: none;
+}
+
+window.thunar scrollbar slider {
+  min-width: 5px;
+  min-height: 28px;
+  border-radius: 99px;
+  background-color: rgba(148, 163, 184, 0.25);
+  margin: 2px;
+}
+
+window.thunar scrollbar slider:hover {
+  background-color: rgba(56, 189, 248, 0.55);
+}
+
+/* ==========================================================================
+   GTK3 POPUP MENUS (Hamburger Menu, Submenus, Right-Click Context Menus)
+   ========================================================================== */
+window.popup,
+window.popup.background {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  outline-width: 0;
+}
+
+window.popup decoration,
+window.background.popup decoration {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  border-radius: 8px;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+
+menu,
+.context-menu {
+  background-color: #101622;
+  background-image: none;
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9px;
+  padding: 5px;
+  box-shadow: none;
+  outline: none;
+  outline-width: 0;
+}
+
+menu menuitem,
+.context-menu menuitem {
+  background-color: transparent;
+  background-image: none;
+  color: #cbd5e1;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+menu menuitem:hover,
+.context-menu menuitem:hover {
+  background-color: rgba(56, 189, 248, 0.15);
+  background-image: none;
+  border-color: rgba(56, 189, 248, 0.28);
+  color: #f8fafc;
+}
+
+/* Muted keyboard shortcuts (Ctrl+T, etc.) */
+menu menuitem accelerator,
+.context-menu menuitem accelerator {
+  color: #64748b;
+}
+
+menu menuitem:hover accelerator,
+.context-menu menuitem:hover accelerator {
+  color: #94a3b8;
+}
+
+/* Submenu arrows */
+menu menuitem arrow,
+.context-menu menuitem arrow {
+  color: #64748b;
+}
+
+menu menuitem:hover arrow,
+.context-menu menuitem:hover arrow {
+  color: #38bdf8;
+}
+
+/* Disabled items (e.g. Detach Tab) */
+menu menuitem:disabled,
+menu menuitem:disabled label,
+menu menuitem:disabled accelerator {
+  color: #475569;
+  background-color: transparent;
+}
+
+/* Quiet hairline dividers */
+menu separator,
+.context-menu separator {
+  background-color: #202a38;
+  background-image: none;
+  min-height: 1px;
+  margin: 4px 6px;
+}
+
+

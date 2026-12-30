@@ -1,0 +1,15 @@
+[mode]
+normal_main = { fg = "#011423", bg = "#0FC5ED", bold = true }
+normal_alt  = { fg = "#CBE0F0", bg = "#214969" }
+select_main = { fg = "#011423", bg = "#E52E2E", bold = true }
+select_alt  = { fg = "#CBE0F0", bg = "#214969" }
+unset_main  = { fg = "#011423", bg = "#E52E2E", bold = true }
+unset_alt   = { fg = "#CBE0F0", bg = "#214969" }
+
+[tabs]
+active   = { fg = "#011423", bg = "#0FC5ED", bold = true }
+inactive = { fg = "#CBE0F0", bg = "#214969" }
+
+[status]
+progress_normal = { fg = "#44FFB1", bg = "#214969" }
+progress_error  = { fg = "#011423", bg = "#E52E2E" }

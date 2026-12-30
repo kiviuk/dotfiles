@@ -1,0 +1,8 @@
+[Unit]
+Description=WetterOnline WetterRadar snapshot for Waybar
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.config/waybar/weather-snapshot.py
+TimeoutStartSec=120
+Nice=10

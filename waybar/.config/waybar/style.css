@@ -1,0 +1,121 @@
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 12px;
+}
+window#waybar {
+    background: rgba(30, 30, 46, 0.92);
+    color: #cdd6f4;
+}
+tooltip {
+    background: #1e1e2e;
+    border: 1px solid #89b4fa;
+    border-radius: 6px;
+}
+tooltip label {
+    color: #cdd6f4;
+}
+#workspaces {
+    margin: 0;
+    padding: 0;
+}
+#workspaces button {
+    min-width: 0;
+    min-height: 0;
+    padding: 0 3px;
+    margin: 2px 0;
+    border-radius: 4px;
+    color: #cdd6f4;
+    background: transparent;
+}
+#workspaces button.active {
+    background: #89b4fa;
+    color: #1e1e2e;
+}
+#clock {
+    padding: 0 10px;
+}
+#pulseaudio, #custom-network, #custom-nordvpn, #custom-bt-batt, #custom-kb-batt, #battery, #custom-weather {
+    padding: 0 6px;
+}
+#tray {
+    padding: 0 10px 0 0;
+}
+#custom-hex {
+    padding: 0 10px 0 0;
+}
+#custom-divider, #custom-divider-network, #custom-divider-tray, #custom-divider-weather {
+    color: #6c7086;
+    padding: 0 2px;
+}
+#custom-audio {
+    color: #cdd6f4;
+    font-size: 16px;
+    padding: 0 4px;
+}
+#custom-nordvpn {
+    color: #6c7086;
+    font-size: 14px;
+    margin-left: 8px;
+    margin-right: 5px;
+}
+#custom-nordvpn.connected {
+    color: #a6e3a1;
+}
+#custom-nordvpn.disconnected {
+    color: #6c7086;
+}
+#custom-nordvpn.error {
+    color: #f38ba8;
+}
+#custom-bt-batt {
+    color: #a6e3a1;
+}
+#custom-bt-batt.warning {
+    color: #f9e2af;
+}
+#custom-bt-batt.critical {
+    color: #f38ba8;
+}
+#custom-kb-batt {
+    color: #a6e3a1;
+}
+#custom-kb-batt.warning {
+    color: #f9e2af;
+}
+#custom-kb-batt.critical {
+    color: #f38ba8;
+}
+#battery {
+    color: #a6e3a1;
+}
+#battery.warning {
+    color: #f9e2af;
+}
+#battery.critical {
+    color: #f38ba8;
+}
+#custom-mpv-now-playing, #custom-mpv-time, #custom-mpv-volume {
+    padding: 0 6px;
+}
+#custom-mpv-rewind, #custom-mpv-toggle, #custom-mpv-forward, #custom-mpv-forward-long {
+    padding: 0 3px;
+}
+#custom-mpv-now-playing {
+    color: #89b4fa;
+}
+#custom-mpv-time {
+    color: #a6adc8;
+}
+#custom-mpv-volume {
+    margin-left: 4px;
+}
+#custom-openrouter {
+    padding: 0 10px;
+    color: #89b4fa;
+}
+#custom-openrouter.stale {
+    color: #f9e2af;
+}
+#custom-openrouter.error {
+    color: #f38ba8;
+}

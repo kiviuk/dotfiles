@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="200" viewBox="0 0 1100 200">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9BDDEE" stop-opacity="0.18"/>
+      <stop offset="0.18" stop-color="#1E5A82" stop-opacity="0.46"/>
+      <stop offset="0.55" stop-color="#0B2C47" stop-opacity="0.48"/>
+      <stop offset="1" stop-color="#051827" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E6FBFF" stop-opacity="0.95"/>
+      <stop offset="0.25" stop-color="#67D8FF" stop-opacity="0.88"/>
+      <stop offset="0.55" stop-color="#2A9DD8" stop-opacity="0.55"/>
+      <stop offset="0.8" stop-color="#80E4FF" stop-opacity="0.78"/>
+      <stop offset="1" stop-color="#D8F8FF" stop-opacity="0.92"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="0.28" cy="0" r="0.95">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="0.45" stop-color="#BCEBFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#BCEBFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leftFrost" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E8FBFF" stop-opacity="0.30"/>
+      <stop offset="0.35" stop-color="#BFEFFF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#BFEFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rightFrost" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#E8FBFF" stop-opacity="0.26"/>
+      <stop offset="0.35" stop-color="#BFEFFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#BFEFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="bloom" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <clipPath id="panelClip">
+      <rect x="40" y="24" width="1020" height="152" rx="34"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer cyan bloom behind the glass. -->
+  <rect x="40" y="24" width="1020" height="152" rx="34"
+        fill="none" stroke="#62D9FF" stroke-opacity="0.55" stroke-width="7"
+        filter="url(#bloom)"/>
+
+  <!-- Semi-transparent ice glass body and gradient rim. -->
+  <rect x="40" y="24" width="1020" height="152" rx="34"
+        fill="url(#glass)" stroke="url(#edge)" stroke-width="2.2"/>
+
+  <g clip-path="url(#panelClip)">
+    <rect x="40" y="24" width="1020" height="152" fill="url(#sheen)"/>
+    <rect x="40" y="24" width="190" height="152" fill="url(#leftFrost)"/>
+    <rect x="870" y="24" width="190" height="152" fill="url(#rightFrost)"/>
+  </g>
+
+  <!-- Inner glass rim highlight. -->
+  <rect x="44" y="28" width="1012" height="144" rx="31"
+        fill="none" stroke="#DDF8FF" stroke-opacity="0.22" stroke-width="1"/>
+</svg>

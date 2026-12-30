@@ -1,0 +1,13 @@
+[Unit]
+Description=rekindle: autosave the Hyprland session
+Documentation=https://github.com/Tjabooo/rekindle
+
+[Service]
+Type=oneshot
+ExecStart=/home/mobe/.local/bin/rekindle save --auto
+# Runs every few minutes, also while you game: lowest priority, and no "Starting/Finished" journal lines.
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+LogLevelMax=notice
+SyslogLevel=notice

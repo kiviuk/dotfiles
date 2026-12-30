@@ -1,0 +1,38 @@
+#!/bin/bash
+# Ensure Bluetooth is powered and reconnect the paired Apple Keyboard.
+set -u
+
+log() {
+    logger -t hypr-bluetooth "$@"
+}
+
+KEYBOARD=80:4A:14:6D:99:28
+
+# The user has access to /dev/rfkill.  Clear a stale soft block if one exists.
+rfkill unblock bluetooth >/dev/null 2>&1 || true
+
+for _ in 1 2 3 4 5; do
+    if bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
+        break
+    fi
+    bluetoothctl power on >/dev/null 2>&1 || true
+    sleep 1
+done
+
+if ! bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
+    log "Bluetooth adapter is not powered"
+    exit 1
+fi
+
+# Best effort: a sleeping keyboard may refuse the connection.  BlueZ will
+# retry on its own, and the keyboard pages the host when it wakes up.
+for _ in 1 2 3; do
+    if bluetoothctl info "$KEYBOARD" 2>/dev/null | grep -q 'Connected: yes'; then
+        exit 0
+    fi
+    bluetoothctl connect "$KEYBOARD" >/dev/null 2>&1 || true
+    sleep 1
+done
+
+log "Apple Keyboard is not connected yet"
+exit 0

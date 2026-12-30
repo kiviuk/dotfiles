@@ -1,0 +1,12 @@
+[Unit]
+Description=Power on Bluetooth and reconnect input devices
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /home/mobe/.local/bin/hypr-bluetooth
+TimeoutStartSec=30
+
+[Install]
+WantedBy=graphical-session.target

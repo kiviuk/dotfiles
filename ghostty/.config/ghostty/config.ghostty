@@ -1,0 +1,92 @@
+# Ghostty configuration adapted from ~/.config/alacritty/alacritty.toml
+
+# Match Alacritty's TERM setting.
+env = TERM=xterm-256color
+
+# Window appearance
+focus-follows-mouse = true
+window-padding-x = 6
+window-padding-y = 4
+window-padding-balance = true
+background-opacity = 0.9
+background-opacity-cells = true
+background-blur = true
+
+# Hide the Quick Terminal when it loses focus.
+quick-terminal-position = center
+quick-terminal-size = 78%,75%
+quick-terminal-autohide = true
+
+# Typography
+font-family = MesloLGS Nerd Font Mono
+font-size = 12
+
+# Custom theme stored in ~/.config/ghostty/themes/coolnight.
+theme = coolnight
+
+# Match Alacritty's semantic selection boundaries.
+selection-word-chars = ",│`|:\"' ()[]{}<>\t"
+
+# Hide Ghostty's in-app "Copied to clipboard" toast. tmux copies via OSC 52.
+app-notifications = no-clipboard-copy
+
+# Alacritty-compatible tmux and font-size shortcuts.
+keybind = super+enter=text:\n
+keybind = ctrl+space=text:\x00
+keybind = super+[=text:\x00[
+# Send Ctrl-Space then comma to tmux to rename the current window with Command+R.
+keybind = super+r=text:\x00,
+keybind = super+n=text:\x00c
+# tmux dispatches Command+B/S/E/G to fzf in shells and Snacks in Neovim panes.
+keybind = super+e=text:\x00e
+keybind = super+g=text:\x00g
+keybind = super+b=text:\x00b
+keybind = super+y=text:\x00Y
+# Command+Shift+G opens the source-line picker in the current tmux pane.
+keybind = super+shift+g=text:\x00G
+# Command+Shift+S opens the fuzzy Pi session picker in tmux.
+keybind = super+shift+s=text:\x00P
+keybind = super+l=text:\x00l
+# Command+O and Shift+Escape toggle Ghostty's auto-hiding Quick Terminal.
+keybind = super+o=toggle_quick_terminal
+keybind = shift+escape=toggle_quick_terminal
+# Command+Shift+O moves the active tmux window between regular and quick-terminal sessions.
+keybind = super+shift+o=text:\x00Q
+keybind = super+z=text:\x00Z
+keybind = super+s=text:\x00S
+keybind = super+a=text:\x00A
+keybind = super+shift+h=text:\x00h
+keybind = super+,=text:\x00<
+keybind = super+period=text:\x00>
+
+# Command+X sends the tmux pane-zoom key (Shift+§ / ±).
+keybind = super+x=text:±
+
+# Command+Left/Right select the previous/next tmux window.
+keybind = super+arrow_left=text:\x00p
+keybind = super+arrow_right=text:\x00n
+
+# Option+Command+Left/Right send Ctrl+O/Ctrl+I to navigate the jumplist.
+keybind = alt+super+arrow_left=text:\x0f
+keybind = alt+super+arrow_right=text:\x09
+
+# Option+Left/Right use Ghostty's default pass-through behavior.
+
+# Keep Command+T for Ghostty tabs; pass Command+Shift+T to terminal apps.
+keybind = super+shift+t=unbind
+
+# Pass Command+D to terminal apps instead of Ghostty's new_split:right.
+keybind = super+d=unbind
+
+# Reload the configuration with Command+Shift+, instead of the default Ctrl+Shift+,.
+keybind = ctrl+shift+,=unbind
+keybind = super+shift+,=reload_config
+
+# Use Ctrl+V to paste. Free Ctrl+Shift+V for terminal applications.
+keybind = ctrl+v=paste_from_clipboard
+keybind = ctrl+shift+v=unbind
+
+keybind = ctrl+==increase_font_size:1
+keybind = ctrl+shift+equal=increase_font_size:1
+keybind = ctrl+minus=decrease_font_size:1
+keybind = ctrl+0=reset_font_size

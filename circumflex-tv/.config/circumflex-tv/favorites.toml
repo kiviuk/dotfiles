@@ -1,0 +1,33 @@
+[[favorites]]
+  id = "tt45368240"
+  type = "movie"
+  name = "You Can See Everything"
+  poster = "https://images.metahub.space/poster/small/tt45368240/img"
+  background = "https://images.metahub.space/background/medium/tt45368240/img"
+  release_info = "2026"
+  default_video_id = "tt45368240"
+
+[[favorites]]
+  id = "tt36303968"
+  type = "series"
+  name = "Furious"
+  poster = "https://images.justwatch.com/poster/348297009/s332/img"
+  background = "https://images.metahub.space/background/medium/tt36303968/img"
+  description = "A determined FBI agent delves into a female killer's history while partnering with a seasoned investigator to track her down."
+  release_info = "2026–"
+  year = "2026–"
+  genres = ["Crime", "Drama", "Thriller"]
+  cast = ["Emmy Rossum", "Larissa Campos", "Chloe Carrillo"]
+
+[[favorites]]
+  id = "tt0436992"
+  type = "series"
+  name = "Doctor Who"
+  poster = "https://images.justwatch.com/poster/307662851/s332/img"
+  background = "https://images.metahub.space/background/medium/tt0436992/img"
+  description = "Continuing on from Doctor Who (1963), this revival follows the further adventures of the Doctor and their companions as they encounter various alien threats and save civilizations on different planets and time periods."
+  release_info = "2005–2022"
+  year = "2005–2022"
+  imdb_rating = "8.5"
+  genres = ["Adventure", "Drama", "Sci-Fi"]
+  cast = ["Jodie Whittaker", "Peter Capaldi", "Pearl Mackie"]

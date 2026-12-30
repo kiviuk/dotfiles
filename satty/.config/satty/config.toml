@@ -1,0 +1,3 @@
+[general]
+# Use wl-copy so the Wayland clipboard gets the annotated image.
+copy-command = "wl-copy"

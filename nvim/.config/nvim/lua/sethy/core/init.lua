@@ -1,0 +1,5 @@
+require('sethy.core.options')
+require("sethy.core.keymaps")
+require("sethy.core.unsaved_hunks").setup()
+require("sethy.core.window_frames")
+require("sethy.core.focus_follows_mouse")

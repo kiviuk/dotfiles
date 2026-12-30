@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+dir="$HOME/.config/hypr"
+link="$dir/hyprlock-frost-active.png"
+
+case "${1:-status}" in
+  a|frost) ln -sfn hyprlock-frost-a.png "$link" ;;
+  b|alt) ln -sfn hyprlock-frost-b.png "$link" ;;
+  toggle)
+    if [[ "$(readlink "$link")" == "hyprlock-frost-b.png" ]]; then
+      ln -sfn hyprlock-frost-a.png "$link"
+    else
+      ln -sfn hyprlock-frost-b.png "$link"
+    fi
+    ;;
+  status) readlink -f "$link" ;;
+  *)
+    echo "Usage: $0 {a|b|toggle|status}" >&2
+    exit 2
+    ;;
+esac
+
+echo "Active theme: $(basename "$(readlink -f "$link")")"

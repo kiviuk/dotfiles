@@ -1,0 +1,47 @@
+# rekindle configuration: copy to ~/.config/rekindle/config.toml
+# Everything here is optional; the values shown are the defaults unless a comment says otherwise.
+# Class patterns are regular expressions that must match the whole class, case-insensitive.
+
+[autosave]
+keep = 20              # autosaves kept from the running session (one is written per layout change)
+keep_sessions = 3      # earlier sessions (Hyprland starts) to remember
+keep_per_session = 3   # autosaves kept from each earlier session
+
+[restore]
+timeout = 30               # seconds to wait for restored windows to appear
+skip_games = true          # leave games and game launchers alone (Steam, Proton/Wine, gamescope, Lutris, ...)
+skip_classes = []          # more classes that are never restored, e.g. ["org\\.keepassxc\\.KeePassXC"]
+allow_classes = []         # classes that are restored even if they look like a game, e.g. ["lutris"]
+skip_titles = []           # window titles that are never restored, e.g. ["Picture-in-Picture"]
+skip_workspaces = []       # workspaces left alone, e.g. ["special:term"] for a scratchpad that fills itself
+autostarted = []           # classes your own autostart opens, e.g. ["discord"]: left out of the start-up
+                           # question (a `rekindle restore` you run later does bring them back)
+launchers = []             # extra process names whose windows (and children) count as games
+restore_fullscreen = true  # put fullscreen / maximized windows back in that state
+move_workspaces = true     # move a workspace rekindle created to the monitor it was saved on
+keep_focus = true          # give focus back if a restored window grabbed it
+
+[offer]
+delay = 5      # seconds after Hyprland starts before asking (lets your autostart open its apps first)
+timeout = 0    # seconds the question stays up; 0 = until you click or dismiss it
+
+[terminals]
+classes = []   # more terminal classes (run commands with -e); alacritty, kitty, foot, ghostty, wezterm, konsole are known
+rerun = []     # foreground programs to start again inside a restored terminal, e.g. ["ssh", "btop"]
+               # (ssh only when it was a plain login: `ssh host`, never `ssh host some-command`)
+
+# Per-app overrides. The key is a class pattern.
+#
+# [apps."discord"]
+# launch = "~/.local/bin/my-discord-wrapper"   # start it this way instead of the recorded command line
+# cwd = false                                  # do not cd into the folder it was running in
+#
+# [apps."firefox"]
+# once = true      # launch a single time however many windows were saved (it reopens its own windows)
+#
+# [apps."org\\.gnome\\.Calculator"]
+# skip = true      # never restore
+
+# Restored Ghostty windows attach the tmux session that was used most recently.
+[apps.".*ghostty"]
+launch = "/usr/bin/ghostty -e bash /home/mobe/.local/bin/tmux-attach"

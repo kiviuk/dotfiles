@@ -1,0 +1,50 @@
+#!/bin/bash
+# Choose a cliphist entry without clearing the clipboard on cancel.
+set -euo pipefail
+
+picker=/home/mobe/.local/bin/hypr-clipboard-picker.py
+sock="${XDG_RUNTIME_DIR:-/tmp}/hypr-clipboard-picker.sock"
+
+open_picker() {
+    # Keep stdin open after the request. Without ignoreeof, socat exits
+    # immediately and the picker reply is lost.
+    printf 'open\n' | socat "-,ignoreeof" "UNIX-CONNECT:${sock}"
+}
+
+selection=""
+connected=0
+if selection=$(open_picker 2>/dev/null); then
+    connected=1
+else
+    # Start the resident picker; the first open is slower, later opens are fast.
+    setsid -f env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so /usr/bin/python3 "$picker" --daemon >/dev/null 2>&1 </dev/null
+    for ((i = 0; i < 100; i++)); do
+        if [ -S "$sock" ] && selection=$(open_picker 2>/dev/null); then
+            connected=1
+            break
+        fi
+        sleep 0.01
+    done
+fi
+if [ "$connected" -eq 0 ]; then
+    selection=$(LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so /usr/bin/python3 "$picker") || exit 0
+fi
+[ -n "$selection" ] || exit 0
+
+id=${selection%%$'\t'*}
+case "$id" in
+    ''|*[!0-9]*) exit 0 ;;
+esac
+
+# The picker list is a snapshot. A new copy can move or remove an entry.
+if ! cliphist list | grep "^${id}[[:space:]]" >/dev/null; then
+    notify-send -u normal "Clipboard history" "The selected entry is no longer available. Open the picker again."
+    exit 0
+fi
+
+logger -t hypr-clipboard "selected id=${id}"
+
+if ! cliphist decode "$id" | wl-copy; then
+    notify-send -u normal "Clipboard history" "Could not copy the selected entry."
+    exit 1
+fi
