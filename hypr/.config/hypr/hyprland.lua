@@ -339,6 +339,13 @@ for i = 1, 2 do
     hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
 end
 
+-- F1 toggles between workspaces 1 and 2.
+hl.bind("F1", function()
+    local ws = hl.get_active_workspace()
+    local target = (ws and ws.id == 1) and 2 or 1
+    hl.dispatch(hl.dsp.focus({ workspace = target }))
+end)
+
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })

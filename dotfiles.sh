@@ -12,6 +12,28 @@ MAX_FILE_BYTES=$((5 * 1024 * 1024))
 
 # Each entry is "<path under $HOME>|<path under repo>".
 # The package name is the first path segment on the repo side.
+#
+# Example:
+#
+#  Given:
+#
+#   ~/a/b/x.xonf
+#   ~/.q/w/x.conf
+#
+#  You want
+#
+#  1) ~/a to be a symlink to the repo,
+#  2) ~/.q/w/x.conf to be a symlink while .q and .q/w stay real folders.
+#
+# Add these two lines to MOVES in dotfiles.sh:
+# ```sh
+#     "a|a/a"
+#     ".q/w/x.conf|q/.q/w/x.conf"
+# ```
+# Then run:
+# 1. bash ./dotfiles.sh import to check that both lines show move with no CONFLICT.
+# 2. bash ./dotfiles.sh import --apply to move both paths into the repo and stow all packages, including the new a and q.
+# 3. bash ./dotfiles.sh status to check that both paths show OK.
 MOVES=(
   "bin|bin/bin"
   ".zshrc|zsh/.zshrc"
