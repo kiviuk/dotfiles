@@ -6,7 +6,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REMOTE_NAME="origin"
-REMOTE_URL="${DOTFILES_REMOTE:-https://github.com/kiviuk/dotfiles.git}"
+REMOTE_URL="${DOTFILES_REMOTE:-git@github.com:kiviuk/dotfiles.git}"
 BRANCH="main"
 MAX_FILE_BYTES=$((5 * 1024 * 1024))
 
@@ -424,17 +424,22 @@ cmd_push() {
     die "remote $REMOTE_NAME is $current_url, expected $REMOTE_URL. Run: bash dotfiles.sh remote --set"
   fi
 
-  if [ "$allow_public" -eq 0 ] && command -v gh >/dev/null 2>&1; then
-    case "$REMOTE_URL" in
-      https://github.com/*)
-        slug="${REMOTE_URL#https://github.com/}"
-        slug="${slug%.git}"
-        vis="$(gh repo view "$slug" --json visibility -q .visibility 2>/dev/null || true)"
-        if [ "$vis" = "PUBLIC" ]; then
-          die "remote $slug is public. Re-run with --allow-public to publish."
-        fi
-        ;;
-    esac
+  slug=""
+  case "$REMOTE_URL" in
+    https://github.com/*)
+      slug="${REMOTE_URL#https://github.com/}"
+      slug="${slug%.git}"
+      ;;
+    git@github.com:*)
+      slug="${REMOTE_URL#git@github.com:}"
+      slug="${slug%.git}"
+      ;;
+  esac
+  if [ -n "$slug" ] && [ "$allow_public" -eq 0 ] && command -v gh >/dev/null 2>&1; then
+    vis="$(gh repo view "$slug" --json visibility -q .visibility 2>/dev/null || true)"
+    if [ "$vis" = "PUBLIC" ]; then
+      die "remote $slug is public. Re-run with --allow-public to publish."
+    fi
   fi
 
   branch="$(git -C "$REPO" symbolic-ref --short HEAD 2>/dev/null || true)"
