@@ -1,20 +1,19 @@
 # dotfiles
 
-GNU Stow repo for `/home/mobe`.
+Git repository for GNU Stow packages for `/home/mobe`.
 
-Each top-level directory is a stow package. The package tree mirrors `$HOME`.
+Each top-level directory is a Stow package. The package tree mirrors `$HOME`.
 Example: `hypr/.config/hypr/hyprland.conf` becomes `~/.config/hypr` via a symlink.
 
 ## Use
 
-Run from this directory. The target is `$HOME`.
+Use the helper script. The target is `$HOME`.
 
 ```sh
-cd ~/dotfiles
-stow zsh tmux hypr waybar   # link packages
-stow -R hypr                # relink after adding or removing files
-stow -D tmux                # remove links for one package
-stow -n -v .                # dry run, show planned links
+bash ~/dotfiles/dotfiles.sh stow zsh tmux hypr waybar
+bash ~/dotfiles/dotfiles.sh restow hypr
+bash ~/dotfiles/dotfiles.sh unstow tmux
+bash ~/dotfiles/dotfiles.sh status
 ```
 
 ## Add a new package

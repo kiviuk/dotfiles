@@ -80,22 +80,22 @@ pass "second import is a no-op"
 run status > "$TMP/status.out"
 pass "status reports no WRONG entries"
 
-run unlink zsh > /dev/null
-[ ! -L "$THOME/.zshrc" ] && [ ! -e "$THOME/.zshrc" ] || fail "unlink left .zshrc behind"
-[ -f "$TREPO/zsh/.zshrc" ] || fail "unlink removed the repo file"
-run link zsh > /dev/null
-[ -L "$THOME/.zshrc" ] || fail "link did not restore .zshrc"
-pass "unlink and link work"
+run unstow zsh > /dev/null
+[ ! -L "$THOME/.zshrc" ] && [ ! -e "$THOME/.zshrc" ] || fail "unstow left .zshrc behind"
+[ -f "$TREPO/zsh/.zshrc" ] || fail "unstow removed the repo file"
+run stow zsh > /dev/null
+[ -L "$THOME/.zshrc" ] || fail "stow did not restore .zshrc"
+pass "unstow and stow work"
 
 CONFLICT_HOME="$TMP/home-conflict"
 mkdir -p "$CONFLICT_HOME"
 printf 'real file\n' > "$CONFLICT_HOME/.zshrc"
-if HOME="$CONFLICT_HOME" bash "$TREPO/dotfiles.sh" link zsh > /dev/null 2>&1; then
-  fail "link accepted a real file"
+if HOME="$CONFLICT_HOME" bash "$TREPO/dotfiles.sh" stow zsh > /dev/null 2>&1; then
+  fail "stow accepted a real file"
 fi
 [ -f "$CONFLICT_HOME/.zshrc" ] || fail "conflict test removed the real file"
 [ ! -L "$CONFLICT_HOME/.zshrc" ] || fail "conflict test replaced the real file"
-pass "link refuses a real file"
+pass "stow refuses a real file"
 
 if HOME="$CONFLICT_HOME" bash "$TREPO/dotfiles.sh" import > /dev/null 2>&1; then
   fail "import accepted an existing destination"

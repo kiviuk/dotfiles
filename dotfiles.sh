@@ -101,16 +101,21 @@ Usage: bash dotfiles.sh <command> [args]
 
 Commands:
   import                show planned moves, change nothing
-  import --apply        move files into the repo, then link all packages
-  link [pkg...]         stow all packages or the named ones
-  unlink [pkg...]       remove links, files stay in the repo
-  restow [pkg...]       relink after file changes
-  status                show OK, MISSING, or WRONG for each mapped path
-  verify                check stow, repo, links, and secret exclusions
-  reload                reload running apps after a link change
-  push [message]        verify, commit repo changes, push to origin main
+  import --apply        move files into the dotfiles Git repo, then put links in ~ that point to the repo files (which is what GNU Stow does)
+  stow [pkg...]         run GNU Stow on the named packages, or all packages: put links in ~ that point to the repo files
+  unstow [pkg...]       run GNU Stow -D on the named packages, or all packages: remove the links from ~
+  restow [pkg...]       run GNU Stow -R on the named packages, or all packages: remove the links from ~ and put them back
+  status                show the Stow state of each path in MOVES (path printed relative to ~):
+                        OK       ~ path is a symlink that resolves to the dotfiles Git repo path
+                        MISSING  not stowed: absent in both places, absent in ~ but present in the dotfiles
+                                 Git repo, or a real path in ~ with no path in the dotfiles Git repo
+                        WRONG    the ~ symlink points to another path, or a real path exists in ~
+                                 and in the dotfiles Git repo
+  verify                check the dotfiles Git repo, stow state, and secret exclusions
+  reload                reload running apps after a stow change
+  push [message]        verify, commit dotfiles Git repo changes, push to origin main
   push --dry-run        show pending changes, change nothing
-  remote [--set]        show or set the origin URL
+  remote [--set]        show or set the origin remote of the dotfiles Git repo
   help                  show this text
 EOF
 }
@@ -182,7 +187,7 @@ cmd_import() {
     dst="$REPO/$repo_rel"
     if [ -L "$src" ]; then
       if [ -e "$dst" ] && [ "$(readlink -f -- "$src")" = "$(readlink -f -- "$dst")" ]; then
-        printf 'linked   %s\n' "$home_rel"
+        printf 'stowed   %s\n' "$home_rel"
       else
         printf 'CONFLICT %s is a symlink to %s\n' "$home_rel" "$(readlink -- "$src")"
         conflict=1
@@ -196,7 +201,7 @@ cmd_import() {
         planned=$((planned + 1))
       fi
     elif [ -e "$dst" ]; then
-      printf 'in repo  %s (not linked)\n' "$repo_rel"
+      printf 'in repo  %s (not stowed)\n' "$repo_rel"
     else
       printf 'missing  %s (skip)\n' "$home_rel"
     fi
@@ -223,11 +228,11 @@ cmd_import() {
     fi
   done
 
-  printf 'import complete. Linking packages.\n'
-  cmd_link
+  printf 'import complete. Stowing packages.\n'
+  cmd_stow
 }
 
-cmd_link() {
+cmd_stow() {
   local entry home_rel repo_rel pkg src dst conflict=0
 
   command -v stow >/dev/null 2>&1 || die "stow is not installed"
@@ -254,18 +259,18 @@ cmd_link() {
   done
 
   if [ "$conflict" -ne 0 ]; then
-    die "link stopped: move the conflicts above into the repo first. Nothing linked."
+    die "stow stopped: move the conflicts above into the repo first. Nothing stowed."
   fi
 
   stow -d "$REPO" -t "$HOME" "${SELECTED[@]}"
-  printf 'linked packages: %s\n' "${SELECTED[*]}"
+  printf 'stowed packages: %s\n' "${SELECTED[*]}"
 }
 
-cmd_unlink() {
+cmd_unstow() {
   command -v stow >/dev/null 2>&1 || die "stow is not installed"
   resolve_packages "$@"
   stow -D -d "$REPO" -t "$HOME" "${SELECTED[@]}"
-  printf 'unlinked packages: %s\n' "${SELECTED[*]}"
+  printf 'unstowed packages: %s\n' "${SELECTED[*]}"
 }
 
 cmd_restow() {
@@ -500,8 +505,8 @@ cmd_remote() {
 
 case "${1:-help}" in
   import) shift; cmd_import "$@" ;;
-  link) shift; cmd_link "$@" ;;
-  unlink) shift; cmd_unlink "$@" ;;
+  stow) shift; cmd_stow "$@" ;;
+  unstow) shift; cmd_unstow "$@" ;;
   restow) shift; cmd_restow "$@" ;;
   status) shift; cmd_status "$@" ;;
   verify) shift; cmd_verify "$@" ;;
