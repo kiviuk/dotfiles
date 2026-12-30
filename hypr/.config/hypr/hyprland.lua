@@ -123,6 +123,9 @@ hl.config({
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
 
+        -- Strength of the dim layer around Ghostty's Quick Terminal.
+        dim_strength = 0.8,
+
         shadow = {
             enabled      = true,
             range        = 4,
