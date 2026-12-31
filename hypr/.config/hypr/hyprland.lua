@@ -706,6 +706,8 @@ hl.on("hyprland.start", function()
     -- KeePassXC is started by the keepassxc.service systemd user service.
     -- Clipboard history (text and images).
     hl.exec_cmd("wl-paste --watch cliphist store")
+    -- Allow middle-click paste in Chromium and GTK apps. The GNOME schema default is false.
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-enable-primary-paste true")
     -- Resident clipboard picker for a fast pop-up.
     hl.exec_cmd("setsid -f env LD_PRELOAD=/usr/lib/libgtk4-layer-shell.so /usr/bin/python3 /home/mobe/.local/bin/hypr-clipboard-picker.py --daemon >/dev/null 2>&1")
     -- Move workspace 1 to the external monitor when the lid closes.
