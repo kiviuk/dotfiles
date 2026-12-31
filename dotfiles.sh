@@ -63,6 +63,7 @@ MOVES=(
   ".config/picker|picker/.config/picker"
   ".config/rekindle|rekindle/.config/rekindle"
   ".config/circumflex-tv|circumflex-tv/.config/circumflex-tv"
+  ".config/xremap|xremap/.config/xremap"
   ".config/QtProject.conf|xdg/.config/QtProject.conf"
   ".config/mimeapps.list|xdg/.config/mimeapps.list"
   ".config/pavucontrol.ini|xdg/.config/pavucontrol.ini"
