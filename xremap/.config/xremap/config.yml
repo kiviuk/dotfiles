@@ -1,0 +1,7 @@
+modmap:
+  - name: Swap left Alt and left Win outside Helium
+    application:
+      not: [helium]
+    remap:
+      Alt_L: Super_L
+      Super_L: Alt_L

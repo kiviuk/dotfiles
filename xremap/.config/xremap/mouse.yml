@@ -1,0 +1,15 @@
+# Mouse side-button workaround for Ghostty 1.4.0.
+# Ghostty can keep the back/forward buttons held if the pointer moves before
+# release. The stuck button then corrupts later mouse events. Upstream issue:
+# Ghostty discussion #14364. Fixed by commit 9d31c16.
+#
+# xremap must run with --mouse and --device "Logitech G305".
+# The application name must match xremap --list-windows.
+# Side buttons remain active in Helium for page history.
+modmap:
+  - name: Disable mouse side buttons in Ghostty
+    application:
+      only: [com.mitchellh.ghostty]
+    remap:
+      BTN_SIDE: []
+      BTN_EXTRA: []
