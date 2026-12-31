@@ -1,7 +1,13 @@
 rephrase in simple ASD-STE 100 English
 i can see your struggelgin.. was there anything that makes this harder then we initially thought ?
+find the pi harness conversation where we discussed: 
 
 respond with a summary matrix in ASD-STE 100 English
+
+
+
+
+
 tests: use parse_printed_dataframe, printed dataframes using print_dataframe and chipsa to assert. example: gigalix/imp__tubeusage/tests/importers/test_tubeusage_importer_scan_data.py:191
 pi-bolt --continue --tools +todo -p 'Use the todo tool with action clear now. Do not modify files.'
 wf deploy-run --include '^imp__' --exclude '^imp__anglog$' --parallel --env dev
