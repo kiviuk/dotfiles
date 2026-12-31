@@ -5,7 +5,7 @@ After=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/xremap --desktop hypr --watch=config,device --device "RT80 5.0 Keyboard" %h/.config/xremap/config.yml
+ExecStart=/usr/bin/xremap --desktop hypr --watch=config,device --mouse --device "RT80 5.0 Keyboard" --device "Logitech G305" %h/.config/xremap/config.yml %h/.config/xremap/mouse.yml
 Restart=on-failure
 RestartSec=2
 
