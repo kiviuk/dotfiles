@@ -3,25 +3,7 @@
 # Install eza first: https://github.com/eza-community/eza
 # ================================================
 
-# Basic replacements
-# alias ls='eza --group-directories-first --icons --color=auto'
-alias ls='eza -1 --group-directories-first --sort=modified'
-
 # Enhanced listings
-alias l='eza -l --group-directories-first --sort=modified --icons --color=auto'
-alias ll='eza -lah --group-directories-first --sort=modified --icons --color=auto'
-
-# Compact tree-view listing that also shows Git status, human-readable sizes, and pretty icons
-alias lll='eza -Ta --level=2 --icons --group-directories-first --header --long --time-style=iso --sort=size'
-alias llll='eza -Ta --level=4 --icons --group-directories-first --header --long --time-style=iso --sort=size'
-
-# For development directories
-alias lsdev='eza -lahF --git --git-ignore --group-directories-first --icons --tree --level=2 --ignore-glob="node_modules|target|dist|build|.git" --git-repos'
-
-# Simple name-only listing, sorted by name, with directories grouped first
-alias lsn='eza -1 --group-directories-first --sort=name'
-
-# ============================================= LS =============================================
-alias lt='eza -l --group-directories-first --sort=modified --icons --color=auto'
-alias l='lt'
+alias l='eza -l --sort=modified --icons --color=auto'
+alias ll='eza -lah --sort=modified --icons --color=auto'
 alias la='ll'

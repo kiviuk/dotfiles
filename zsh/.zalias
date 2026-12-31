@@ -93,6 +93,28 @@ pi() {
     esac
 }
 
+# =========================================== PIAGENT ==========================================
+# Run piagent commands as the piagent user, preserving the current working directory.
+piagent() {
+  # Creates a function-local variable dir and sets it to the current working
+  # directory. local keeps it from leaking into the shell after the function returns.
+  local dir="$PWD"
+  # If the current directory path starts with /home/mobe, replace it with
+  # /home/piagent.
+  # Reason: user piagent cannot enter /home/mobe because that directory is
+  # mode 0700. Starting Pi there would fail. This maps the directory to 
+  # piagent's home instead.
+  [[ "$dir" == /home/mobe* ]] && dir="/home/piagent"
+  sudo -u piagent -H -D "$dir" /opt/pi-bolt/pi "$@"
+}
+
+pia() {
+  # piagent --model openrouter/deepseek/deepseek-v4.1-flash-1214 "$@"
+  piagent "$@"
+}
+
+alias pi-bolt='pia'
+
 pvtg_workitem() {
     emulate -L zsh
 
