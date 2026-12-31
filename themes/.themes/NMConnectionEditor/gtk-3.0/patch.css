@@ -4,35 +4,35 @@ window.background,
 window.background:backdrop,
 dialog.background,
 dialog.background:backdrop {
-  background-color: #0d1724;
-  color: #cbd5e1;
+  background-color: #111318;
+  color: #d4d4d8;
 }
 
 scrolledwindow,
 scrolledwindow:backdrop,
 scrolledwindow.frame,
 scrolledwindow.frame:backdrop {
-  background-color: #0d1724;
+  background-color: #111318;
   border: none;
 }
 
 scrolledwindow junction:backdrop {
-  background-color: #0d1724;
+  background-color: #111318;
   border-image-source: none;
 }
 
 searchbar > revealer > box,
 searchbar > revealer > box:backdrop {
-  background-color: #0d1724;
-  border-bottom: 1px solid #2e3b4e;
+  background-color: #111318;
+  border-bottom: 1px solid #2a2f3a;
   box-shadow: none;
 }
 
 /* TreeView Canvas & Selection */
 treeview.view,
 treeview.view:backdrop {
-  background-color: #0d1724;
-  color: #cbd5e1;
+  background-color: #111318;
+  color: #d4d4d8;
   outline: none;
 }
 
@@ -47,13 +47,13 @@ treeview.view:selected:backdrop,
 treeview.view:backdrop:selected {
   background-color: rgba(56, 189, 248, 0.14);
   background-image: none;
-  color: #f8fafc;
+  color: #f4f4f5;
   outline: none;
 }
 
 treeview.view.expander,
 treeview.view.expander:backdrop {
-  color: #64748b;
+  color: #71717a;
 }
 
 treeview.view.expander:selected,
@@ -64,12 +64,12 @@ treeview.view.expander:selected:backdrop {
 /* Column Headers (Name | Last Used) */
 treeview.view header button,
 treeview.view header button:backdrop {
-  background-color: #111722;
+  background-color: #171a21;
   background-image: none;
-  color: #94a3b8;
+  color: #9ca3af;
   border: none;
-  border-bottom: 1px solid #2a3648;
-  border-right: 1px solid #202a38;
+  border-bottom: 1px solid #2a2f3a;
+  border-right: 1px solid #262b35;
   box-shadow: none;
   font-weight: 600;
   padding: 6px 10px;
@@ -77,8 +77,8 @@ treeview.view header button:backdrop {
 
 treeview.view header button:hover,
 treeview.view header button:backdrop:hover {
-  background-color: #18202c;
-  color: #f8fafc;
+  background-color: #1b1f27;
+  color: #f4f4f5;
 }
 
 /* Bottom Inline Toolbar ([ + ] [ - ] [ ⚙ ]) */
@@ -86,10 +86,10 @@ toolbar.inline-toolbar,
 toolbar.inline-toolbar:backdrop,
 .inline-toolbar,
 .inline-toolbar:backdrop {
-  background-color: #18202c;
+  background-color: #1b1f27;
   background-image: none;
   border: none;
-  border-top: 1px solid #2e3b4e;
+  border-top: 1px solid #2a2f3a;
   padding: 6px 8px;
 }
 
@@ -99,10 +99,10 @@ toolbar.inline-toolbar:backdrop,
 .inline-toolbar toolbutton > button:backdrop,
 .inline-toolbar .linked > button,
 .inline-toolbar .linked > button:backdrop {
-  background-color: #101622;
+  background-color: #171a21;
   background-image: none;
-  color: #cbd5e1;
-  border: 1px solid #2e3b4e;
+  color: #d4d4d8;
+  border: 1px solid #2a2f3a;
   box-shadow: none;
 }
 
@@ -113,8 +113,8 @@ toolbar.inline-toolbar:backdrop,
 .inline-toolbar .linked > button:hover,
 .inline-toolbar .linked > button:backdrop:hover {
   background-color: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.32);
-  color: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.34);
+  color: #f4f4f5;
 }
 
 .inline-toolbar button:disabled,
@@ -123,44 +123,44 @@ toolbar.inline-toolbar:backdrop,
 .inline-toolbar toolbutton > button:backdrop:disabled,
 .inline-toolbar .linked > button:disabled,
 .inline-toolbar .linked > button:backdrop:disabled {
-  background-color: #0e131d;
-  color: #475569;
-  border-color: #202a38;
+  background-color: #151820;
+  color: #71717a;
+  border-color: #262b35;
 }
 
 /* Sub-dialogs when editing a connection (Tabs, Inputs, Buttons) */
 notebook > header,
 notebook > header:backdrop {
-  background-color: #151b26;
-  border-bottom: 1px solid #2e3b4e;
+  background-color: #171a21;
+  border-bottom: 1px solid #2a2f3a;
 }
 
 notebook > header tab,
 notebook > header tab:backdrop {
-  color: #94a3b8;
+  color: #9ca3af;
   padding: 6px 12px;
 }
 
 notebook > header tab:checked,
 notebook > header tab:backdrop:checked {
-  color: #f8fafc;
+  color: #f4f4f5;
   border-bottom: 2px solid #38bdf8;
 }
 
 notebook > stack,
 notebook > stack:backdrop,
 notebook > stack:not(:only-child):backdrop {
-  background-color: #0a0d13;
+  background-color: #111318;
 }
 
 dialog entry,
 dialog entry:backdrop,
 window entry,
 window entry:backdrop {
-  background-color: #0a0e14;
+  background-color: #0c0e12;
   background-image: none;
-  color: #e2eef9;
-  border: 1px solid #2e3b4e;
+  color: #e5e7eb;
+  border: 1px solid #2a2f3a;
   border-radius: 6px;
   box-shadow: none;
   caret-color: #38bdf8;
@@ -177,10 +177,10 @@ dialog button,
 dialog button:backdrop,
 window button,
 window button:backdrop {
-  background-color: #151b26;
+  background-color: #171a21;
   background-image: none;
-  color: #cbd5e1;
-  border: 1px solid #2e3b4e;
+  color: #d4d4d8;
+  border: 1px solid #2a2f3a;
   border-radius: 6px;
   box-shadow: none;
 }
@@ -189,6 +189,6 @@ dialog button:hover,
 dialog button:backdrop:hover,
 window button:hover,
 window button:backdrop:hover {
-  background-color: #1d2636;
-  color: #f8fafc;
+  background-color: #202530;
+  color: #f4f4f5;
 }

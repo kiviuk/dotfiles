@@ -1,0 +1,13 @@
+[Unit]
+Description=Remap RT80 keys with xremap
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/xremap --desktop hypr --watch=config,device --device "RT80 5.0 Keyboard" %h/.config/xremap/config.yml
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

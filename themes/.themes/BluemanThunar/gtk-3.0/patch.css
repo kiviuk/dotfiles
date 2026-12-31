@@ -4,17 +4,17 @@ window.background:not(.popup),
 window.background:not(.popup):backdrop,
 dialog.background,
 dialog.background:backdrop {
-  background-color: #070a0f;
-  color: #cbd5e1;
+  background-color: #111318;
+  color: #d4d4d8;
 }
 
-/* Top chrome: menubar and primary toolbar (#18202c). */
+/* Top chrome: menubar and primary toolbar (#1b1f27). */
 menubar,
 menubar:backdrop {
-  background-color: #18202c;
+  background-color: #1b1f27;
   background-image: none;
-  color: #cbd5e1;
-  border-bottom: 1px solid #253040;
+  color: #d4d4d8;
+  border-bottom: 1px solid #262b35;
   padding: 2px 4px;
   box-shadow: none;
 }
@@ -22,21 +22,21 @@ menubar:backdrop {
 menubar > menuitem {
   padding: 4px 8px;
   border-radius: 5px;
-  color: #cbd5e1;
+  color: #d4d4d8;
 }
 
 menubar > menuitem:hover {
   background-color: rgba(56, 189, 248, 0.16);
-  color: #f8fafc;
+  color: #f4f4f5;
 }
 
 toolbar,
 toolbar.primary-toolbar,
 .primary-toolbar,
 toolbar:backdrop {
-  background-color: #18202c;
+  background-color: #1b1f27;
   background-image: none;
-  border-bottom: 1px solid #2e3b4e;
+  border-bottom: 1px solid #2a2f3a;
   padding: 6px 8px;
   box-shadow: none;
 }
@@ -46,7 +46,7 @@ toolbar toolbutton > button,
 toolbar .linked > button {
   background-color: transparent;
   background-image: none;
-  color: #cbd5e1;
+  color: #d4d4d8;
   border: 1px solid transparent;
   border-radius: 6px;
   box-shadow: none;
@@ -55,44 +55,44 @@ toolbar .linked > button {
 toolbar button:hover,
 toolbar toolbutton > button:hover {
   background-color: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
+  color: #f4f4f5;
 }
 
 toolbar button:disabled,
 toolbar toolbutton > button:disabled,
 toolbar button:backdrop:disabled {
   background-color: transparent;
-  color: #475569;
+  color: #71717a;
   border-color: transparent;
 }
 
 toolbar separator,
 toolbar separator:backdrop {
-  background-color: #2e3b4e;
+  background-color: #2a2f3a;
   background-image: none;
   min-width: 1px;
 }
 
-/* Main file canvas (#070a0f). */
+/* Main file canvas (#111318). */
 scrolledwindow,
 scrolledwindow.frame,
 scrolledwindow:backdrop,
 scrolledwindow.frame:backdrop {
-  background-color: #070a0f;
+  background-color: #111318;
   border: none;
 }
 
 scrolledwindow junction,
 scrolledwindow junction:backdrop {
-  background-color: #070a0f;
-  border-color: #2e3b4e;
+  background-color: #111318;
+  border-color: #2a2f3a;
 }
 
 treeview.view,
 treeview.view:backdrop,
 treeview#ManagerDeviceList {
-  background-color: #070a0f;
-  color: #cbd5e1;
+  background-color: #111318;
+  color: #d4d4d8;
   border: none;
   outline: none;
 }
@@ -106,17 +106,17 @@ treeview.view:selected:focus,
 treeview.view:selected:backdrop {
   background-color: rgba(56, 189, 248, 0.14);
   background-image: none;
-  color: #f8fafc;
+  color: #f4f4f5;
   outline: none;
 }
 
-/* Bottom status bar (#18202c) and activity text. */
+/* Bottom status bar (#1b1f27) and activity text. */
 window grid > scrolledwindow + box,
 window grid > scrolledwindow + box:backdrop {
-  background-color: #18202c;
+  background-color: #1b1f27;
   background-image: none;
-  color: #94a3b8;
-  border-top: 1px solid #2e3b4e;
+  color: #9ca3af;
+  border-top: 1px solid #2a2f3a;
   padding: 4px 10px;
   box-shadow: none;
 }
@@ -127,21 +127,21 @@ window grid > scrolledwindow + box label,
 window grid > scrolledwindow + box separator {
   background-color: transparent;
   background-image: none;
-  color: #94a3b8;
-  border-color: #2e3b4e;
+  color: #9ca3af;
+  border-color: #2a2f3a;
   box-shadow: none;
 }
 
 progressbar#ManagerProgressbar {
   background-color: transparent;
   background-image: none;
-  color: #94a3b8;
+  color: #9ca3af;
 }
 
 progressbar#ManagerProgressbar trough {
-  background-color: #101622;
+  background-color: #171a21;
   background-image: none;
-  border: 1px solid #2e3b4e;
+  border: 1px solid #2a2f3a;
   border-radius: 6px;
   box-shadow: none;
 }
@@ -153,38 +153,38 @@ progressbar#ManagerProgressbar progress {
 }
 
 progressbar#ManagerProgressbar text {
-  color: #94a3b8;
+  color: #9ca3af;
 }
 
 /* Info bar. */
 infobar#MessageArea {
-  background-color: #151b26;
+  background-color: #171a21;
   background-image: none;
-  color: #cbd5e1;
-  border-bottom: 1px solid #2e3b4e;
+  color: #d4d4d8;
+  border-bottom: 1px solid #2a2f3a;
   box-shadow: none;
 }
 
 infobar#MessageArea button {
-  background-color: #101622;
+  background-color: #171a21;
   background-image: none;
-  color: #cbd5e1;
-  border: 1px solid #2e3b4e;
+  color: #d4d4d8;
+  border: 1px solid #2a2f3a;
   border-radius: 6px;
   box-shadow: none;
 }
 
 infobar#MessageArea button:hover {
   background-color: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.32);
-  color: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.34);
+  color: #f4f4f5;
 }
 
 /* Bluetooth power switch. */
 switch {
-  background-color: #101622;
+  background-color: #0c0e12;
   background-image: none;
-  border: 1px solid #2e3b4e;
+  border: 1px solid #2a2f3a;
   color: transparent;
   box-shadow: none;
 }
@@ -197,14 +197,14 @@ switch:checked {
 }
 
 switch slider {
-  background-color: #cbd5e1;
+  background-color: #d4d4d8;
   background-image: none;
-  border: 1px solid rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(17, 19, 24, 0.45);
   box-shadow: none;
 }
 
 switch:checked slider {
-  background-color: #f8fafc;
+  background-color: #f4f4f5;
   background-image: none;
   box-shadow: none;
 }
@@ -214,14 +214,14 @@ switch:hover {
 }
 
 switch:disabled {
-  background-color: #0e131d;
+  background-color: #151820;
   background-image: none;
-  border-color: #202a38;
+  border-color: #262b35;
   box-shadow: none;
 }
 
 switch:disabled slider {
-  background-color: #475569;
+  background-color: #71717a;
   background-image: none;
 }
 
@@ -250,10 +250,10 @@ window.background.popup decoration {
 menu,
 .menu,
 .context-menu {
-  background-color: #101622;
+  background-color: #212631;
   background-image: none;
-  color: #cbd5e1;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #d4d4d8;
+  border: 1px solid rgba(255, 255, 255, 0.20);
   border-radius: 9px;
   padding: 5px;
   box-shadow: none;
@@ -264,7 +264,7 @@ menu menuitem,
 .context-menu menuitem {
   background-color: transparent;
   background-image: none;
-  color: #cbd5e1;
+  color: #d4d4d8;
   border: 1px solid transparent;
   border-radius: 6px;
   padding: 6px 10px;
@@ -274,31 +274,31 @@ menu menuitem:hover,
 .context-menu menuitem:hover {
   background-color: rgba(56, 189, 248, 0.15);
   background-image: none;
-  border-color: rgba(56, 189, 248, 0.28);
-  color: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.34);
+  color: #f4f4f5;
 }
 
 menu menuitem accelerator,
 .context-menu menuitem accelerator {
-  color: #64748b;
+  color: #71717a;
 }
 
 menu menuitem:hover accelerator,
 .context-menu menuitem:hover accelerator {
-  color: #94a3b8;
+  color: #9ca3af;
 }
 
 menu menuitem:disabled,
 .menu menuitem:disabled,
 .context-menu menuitem:disabled {
-  color: #475569;
+  color: #71717a;
   background-color: transparent;
 }
 
 menu separator,
 .menu separator,
 .context-menu separator {
-  background-color: #202a38;
+  background-color: #262b35;
   background-image: none;
   min-height: 1px;
   margin: 4px 6px;
@@ -307,10 +307,10 @@ menu separator,
 /* Dialog controls. */
 dialog entry,
 dialog entry:backdrop {
-  background-color: #0a0e14;
+  background-color: #0c0e12;
   background-image: none;
-  color: #e2eef9;
-  border: 1px solid #2e3b4e;
+  color: #e5e7eb;
+  border: 1px solid #2a2f3a;
   border-radius: 6px;
   box-shadow: none;
   caret-color: #38bdf8;
@@ -322,25 +322,25 @@ dialog entry:focus {
 
 dialog button,
 dialog button:backdrop {
-  background-color: #151b26;
+  background-color: #171a21;
   background-image: none;
-  color: #cbd5e1;
-  border: 1px solid #2e3b4e;
+  color: #d4d4d8;
+  border: 1px solid #2a2f3a;
   border-radius: 6px;
   box-shadow: none;
 }
 
 dialog button:hover,
 dialog button:backdrop:hover {
-  background-color: #1d2636;
-  color: #f8fafc;
+  background-color: #202530;
+  color: #f4f4f5;
 }
 
 dialog button:disabled,
 dialog button:disabled:backdrop {
-  background-color: #0e131d;
-  color: #475569;
-  border-color: #202a38;
+  background-color: #151820;
+  color: #71717a;
+  border-color: #262b35;
 }
 
 /* Scrollbars. */
@@ -353,7 +353,7 @@ scrollbar slider {
   min-width: 5px;
   min-height: 28px;
   border-radius: 99px;
-  background-color: rgba(148, 163, 184, 0.25);
+  background-color: rgba(161, 161, 170, 0.25);
   margin: 2px;
 }
 
