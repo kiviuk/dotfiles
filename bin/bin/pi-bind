@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SHARED_ROOT="/srv/piagent"
+GROUP="pi"
+OWNER="${USER}"
+
+usage() {
+  cat <<EOF
+Usage:
+  pi-bind <project-dir> [mount-name]   Bind-mount project into $SHARED_ROOT and set $GROUP ACLs
+  pi-bind -u <mount-name|dir>          Unmount from $SHARED_ROOT
+  pi-bind -l | --list                  List mounts as mount-name:dir
+EOF
+  exit 1
+}
+
+[[ $# -lt 1 ]] && usage
+
+if [[ "$1" == "-l" || "$1" == "--list" ]]; then
+  [[ $# -ne 1 ]] && usage
+  findmnt -rn -o TARGET,FSROOT | while read -r target source; do
+    [[ "$target" == "$SHARED_ROOT/"* ]] || continue
+    name="${target#"$SHARED_ROOT"/}"
+    printf '%s:%s\n' "$name" "$source"
+  done | sort
+  exit 0
+fi
+
+if [[ "$1" == "-u" || "$1" == "--unmount" ]]; then
+  [[ $# -ne 2 ]] && usage
+  target="$2"
+  dst="${target%/}"
+  if [[ "$dst" != "$SHARED_ROOT/"* ]]; then
+    dst="$SHARED_ROOT/${dst#/}"
+  fi
+  if mountpoint -q "$dst"; then
+    source="$(findmnt -rn -o FSROOT -M "$dst" | head -n 1)"
+    sudo umount "$dst"
+    sudo rmdir "$dst" 2>/dev/null || true
+    if [[ -n "$source" ]]; then
+      echo "Unmounted: $dst (source: $source)"
+    else
+      echo "Unmounted: $dst"
+    fi
+  else
+    echo "Not mounted: $dst" >&2
+    exit 1
+  fi
+  exit 0
+fi
+
+[[ $# -gt 2 ]] && usage
+
+command -v setfacl >/dev/null 2>&1 || {
+  echo "Error: setfacl not found (install the 'acl' package)." >&2
+  exit 1
+}
+
+src="$(realpath -m "$1")"
+if [[ "$src" == "/" || "$src" == "$HOME" ]]; then
+  echo "Refusing to share $src — pick a specific project directory." >&2
+  exit 1
+fi
+
+name="${2:-$(basename "$src")}"
+if [[ -z "$name" ]]; then
+  echo "Invalid mount name: $name" >&2
+  exit 1
+fi
+IFS='/' read -r -a name_parts <<< "$name"
+for part in "${name_parts[@]}"; do
+  if [[ -z "$part" || "$part" == "." || "$part" == ".." ]]; then
+    echo "Invalid mount name: $name" >&2
+    exit 1
+  fi
+done
+
+dst="$SHARED_ROOT/$name"
+
+if [[ ! -e "$src" ]]; then
+  mkdir -p "$src"
+  echo "Created: $src"
+elif [[ ! -d "$src" ]]; then
+  echo "Not a directory: $src" >&2
+  exit 1
+fi
+
+sudo install -d -m 2770 -o "$OWNER" -g "$GROUP" "$SHARED_ROOT"
+sudo install -d -m 2770 -o "$OWNER" -g "$GROUP" "$(dirname "$dst")"
+
+if mountpoint -q "$dst"; then
+  echo "Already mounted: $dst"
+  exit 0
+fi
+
+if [[ -e "$dst" ]] && [[ -n "$(sudo ls -A "$dst" 2>/dev/null)" ]]; then
+  echo "Refusing to mount over non-empty directory: $dst" >&2
+  exit 1
+fi
+
+sudo install -d -m 770 -o "$OWNER" -g "$GROUP" "$dst"
+sudo mount --bind "$src" "$dst"
+sudo setfacl -R -m "g:${GROUP}:rwX" "$src"
+sudo find "$src" -type d -exec setfacl -m "d:g:${GROUP}:rwX" {} +
+
+echo "Mounted: $src -> $dst"
+echo "Start Pi there: cd \"$dst\" && pia"

@@ -1,0 +1,115 @@
+{
+   "providers": {
+      "openrouter": {
+         "baseUrl": "http://127.0.0.1:8787/api/v1"
+      },
+      "copilot-local": {
+         "baseUrl": "http://127.0.0.1:8788/v1",
+         "api": "openai-responses",
+         "apiKey": "local-dummy",
+         "models": [
+            {
+               "id": "mai-code-2",
+               "name": "MAI Code 2",
+               "api": "openai-responses",
+               "reasoning": true,
+               "input": ["text", "image"],
+               "cost": { "input": 1, "output": 5, "cacheRead": 0.05, "cacheWrite": 0 },
+               "contextWindow": 1050000,
+               "maxTokens": 128000,
+               "compat": {
+                  "supportsStrictMode": true,
+                  "supportsMidConvoSystemMessages": true
+               },
+               "thinkingLevelMap": {
+                  "off": null, "minimal": null, "low": "low", "medium": "medium",
+                  "high": "high", "xhigh": "xhigh", "max": "max"
+               }
+            },
+            {
+               "id": "gpt-6-luna",
+               "name": "GPT-6 Luna",
+               "api": "openai-responses",
+               "reasoning": true,
+               "input": ["text", "image"],
+               "cost": { "input": 0.1, "output": 0.5, "cacheRead": 0.01, "cacheWrite": 0.125 },
+               "contextWindow": 1000000,
+               "maxTokens": 128000,
+               "compat": {
+                  "supportsStrictMode": true,
+                  "supportsMidConvoSystemMessages": true,
+                  "supportsAdditionalTools": true,
+                  "supportsOpenAIGrammarTools": true,
+                  "supportsMidConvoEffort": true
+               },
+               "thinkingLevelMap": {
+                  "off": "none", "minimal": null, "low": "low", "medium": "medium",
+                  "high": "high", "xhigh": "xhigh", "max": "max"
+               }
+            },
+            {
+               "id": "claude-haiku-5.5",
+               "name": "Claude Haiku 5.5",
+               "api": "anthropic-messages",
+               "reasoning": true,
+               "input": ["text", "image"],
+               "cost": { "input": 0.1, "output": 0.5, "cacheRead": 0.01, "cacheWrite": 0.125 },
+               "contextWindow": 1000000,
+               "maxTokens": 128000,
+               "promptCache": { "short": 300, "long": 3600 },
+               "compat": {
+                  "supportsStrictTools": true,
+                  "forceAdaptiveThinking": true,
+                  "supportsTemperature": false,
+                  "supportsMidConvoEffort": true,
+                  "supportsMidConvoSystemMessages": true,
+                  "supportsMidConvoToolChanges": true
+               },
+               "thinkingLevelMap": { "xhigh": "xhigh", "max": "max" }
+            },
+            {
+               "id": "claude-opus-5.5",
+               "name": "Claude Opus 5.5",
+               "api": "anthropic-messages",
+               "reasoning": true,
+               "input": ["text", "image"],
+               "cost": { "input": 4, "output": 20, "cacheRead": 0.2, "cacheWrite": 5 },
+               "contextWindow": 1000000,
+               "maxTokens": 128000,
+               "promptCache": { "short": 300, "long": 3600 },
+               "compat": {
+                  "supportsStrictTools": true,
+                  "forceAdaptiveThinking": true,
+                  "supportsTemperature": false,
+                  "supportsMidConvoEffort": true,
+                  "supportsMidConvoSystemMessages": true,
+                  "supportsMidConvoToolChanges": true
+               },
+               "thinkingLevelMap": {
+                  "off": null, "minimal": null, "low": "low", "medium": "medium",
+                  "high": "high", "xhigh": "xhigh", "max": "max"
+               }
+            },
+            {
+               "id": "gemini-4-neon",
+               "name": "Gemini 4 Neon",
+               "api": "openai-completions",
+               "reasoning": true,
+               "input": ["text", "image"],
+               "cost": { "input": 3, "output": 15, "cacheRead": 0.15, "cacheWrite": 0 },
+               "contextWindow": 1048576,
+               "maxTokens": 65536,
+               "compat": {
+                  "supportsStrictMode": true,
+                  "supportsStore": false,
+                  "supportsReasoningEffort": true
+               },
+               "thinkingLevelMap": {
+                  "off": null, "minimal": null, "low": "low", "medium": "medium",
+                  "high": "high", "xhigh": "xhigh", "max": null
+               }
+            }
+         ]
+      }
+   }
+}
