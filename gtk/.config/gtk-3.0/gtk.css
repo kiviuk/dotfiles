@@ -2,29 +2,29 @@
    THUNAR — Stronger Chrome vs. Canvas Separation
    ========================================================================== */
 window.thunar {
-  background-color: #070a0f;
-  color: #cbd5e1;
+  background-color: #111318;
+  color: #d4d4d8;
 }
 
-/* Top Chrome: Menubar + Toolbar (#18202c) */
+/* Top Chrome: Menubar + Toolbar (#1b1f27) */
 window.thunar menubar {
-  background-color: #18202c;
+  background-color: #1b1f27;
   background-image: none;
-  color: #cbd5e1;
-  border-bottom: 1px solid #253040;
+  color: #d4d4d8;
+  border-bottom: 1px solid #262b35;
   padding: 2px 4px;
 }
 
 window.thunar menubar > menuitem:hover {
   background-color: rgba(56, 189, 248, 0.16);
-  color: #f8fafc;
+  color: #f4f4f5;
   border-radius: 5px;
 }
 
 window.thunar menu {
-  background-color: #151b26;
-  color: #cbd5e1;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background-color: #212631;
+  color: #d4d4d8;
+  border: 1px solid rgba(255, 255, 255, 0.20);
   border-radius: 8px;
   padding: 4px;
   box-shadow: none;
@@ -39,22 +39,22 @@ window.thunar menu menuitem {
 
 window.thunar menu menuitem:hover {
   background-color: rgba(56, 189, 248, 0.16);
-  color: #f8fafc;
+  color: #f4f4f5;
 }
 
 window.thunar toolbar,
 window.thunar .primary-toolbar,
 window.thunar toolbar#location-toolbar {
-  background-color: #18202c;
+  background-color: #1b1f27;
   background-image: none;
-  border-bottom: 1px solid #2e3b4e;
+  border-bottom: 1px solid #2a2f3a;
   padding: 6px 8px;
 }
 
 window.thunar toolbar#location-toolbar button {
   background-color: transparent;
   background-image: none;
-  color: #cbd5e1;
+  color: #d4d4d8;
   border: 1px solid transparent;
   border-radius: 6px;
   box-shadow: none;
@@ -66,17 +66,17 @@ window.thunar toolbar#location-toolbar button image {
 
 window.thunar toolbar#location-toolbar button:hover {
   background-color: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
+  color: #f4f4f5;
 }
 
-/* Recessed location entry (#0a0e14 inside #18202c toolbar) */
+/* Recessed location entry (#0c0e12 inside #1b1f27 toolbar) */
 window.thunar #location-toolbar entry,
 window.thunar #location-toolbar entry:backdrop,
 window.thunar toolbar#location-toolbar entry {
-  background-color: #0a0e14;
+  background-color: #0c0e12;
   background-image: none;
-  color: #e2eef9;
-  border: 1px solid #2e3b4e;
+  color: #e5e7eb;
+  border: 1px solid #2a2f3a;
   border-radius: 6px;
   padding: 4px 10px;
   box-shadow: none;
@@ -89,30 +89,30 @@ window.thunar #location-toolbar entry:focus {
 
 /* Panel Divider */
 window.thunar paned > separator {
-  background-color: #2e3b4e;
+  background-color: #2a2f3a;
   background-image: none;
   min-width: 1px;
 }
 
-/* Left Sidebar (#151b26 — stronger tonal lift over #070a0f canvas) */
+/* Left Sidebar (#171a21 — stronger tonal lift over #111318 canvas) */
 window.thunar scrolledwindow.sidebar,
 window.thunar .sidebar .view,
 window.thunar .shortcuts-pane .view,
 window.thunar .sidebar treeview.view {
-  background-color: #151b26;
-  color: #cbd5e1;
+  background-color: #171a21;
+  color: #d4d4d8;
   border: none;
   outline: none;
 }
 
 window.thunar scrolledwindow.sidebar {
-  border-right: 1px solid #2e3b4e;
+  border-right: 1px solid #2a2f3a;
 }
 
 window.thunar .sidebar .view:hover,
 window.thunar .shortcuts-pane .view:hover {
   background-color: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  color: #f4f4f5;
 }
 
 window.thunar .sidebar .view:selected,
@@ -121,21 +121,21 @@ window.thunar .sidebar .view:selected:backdrop,
 window.thunar .shortcuts-pane .view:selected,
 window.thunar .shortcuts-pane .view:selected:backdrop {
   background-color: rgba(56, 189, 248, 0.16);
-  color: #f8fafc;
+  color: #f4f4f5;
   font-weight: 500;
 }
 
-/* Main File Canvas (#070a0f — deepest backdrop) */
+/* Main File Canvas (#111318 — deepest backdrop) */
 window.thunar notebook stack > scrolledwindow.standard-view,
 window.thunar scrolledwindow.standard-view {
-  background-color: #070a0f;
+  background-color: #111318;
   border: none;
 }
 
 window.thunar .standard-view treeview.view,
 window.thunar .standard-view widget.view {
-  background-color: #070a0f;
-  color: #cbd5e1;
+  background-color: #111318;
+  color: #d4d4d8;
   outline: none;
 }
 
@@ -149,33 +149,33 @@ window.thunar .standard-view treeview.view:selected:backdrop,
 window.thunar .standard-view widget.view:selected,
 window.thunar .standard-view widget.view:selected:backdrop {
   background-color: rgba(56, 189, 248, 0.14);
-  color: #f8fafc;
+  color: #f4f4f5;
   outline: none;
 }
 
-/* Column Header Strip (#111722) */
+/* Column Header Strip (#171a21) */
 window.thunar .standard-view treeview.view header button {
-  background-color: #111722;
+  background-color: #171a21;
   background-image: none;
-  color: #94a3b8;
+  color: #9ca3af;
   border: none;
-  border-bottom: 1px solid #2a3648;
-  border-right: 1px solid #202a38;
+  border-bottom: 1px solid #2a2f3a;
+  border-right: 1px solid #262b35;
   box-shadow: none;
   font-weight: 600;
   padding: 5px 8px;
 }
 
 window.thunar .standard-view treeview.view header button:hover {
-  background-color: #18202c;
-  color: #f8fafc;
+  background-color: #1b1f27;
+  color: #f4f4f5;
 }
 
-/* Bottom Statusbar (#18202c — one continuous full-width bar) */
+/* Bottom Statusbar (#1b1f27 — one continuous full-width bar) */
 window.thunar grid > widget {
-  background-color: #18202c;
+  background-color: #1b1f27;
   background-image: none;
-  border-top: 1px solid #2e3b4e;
+  border-top: 1px solid #2a2f3a;
 }
 
 window.thunar statusbar,
@@ -183,9 +183,9 @@ window.thunar statusbar box,
 window.thunar statusbar frame,
 window.thunar statusbar frame > border,
 window.thunar statusbar label {
-  background-color: #18202c;
+  background-color: #1b1f27;
   background-image: none;
-  color: #94a3b8;
+  color: #9ca3af;
   border: none;
   border-radius: 0;
   box-shadow: none;
@@ -194,7 +194,7 @@ window.thunar statusbar label {
 }
 
 window.thunar statusbar {
-  border-top: 1px solid #2e3b4e;
+  border-top: 1px solid #2a2f3a;
   padding: 4px 10px;
 }
 
@@ -208,7 +208,7 @@ window.thunar scrollbar slider {
   min-width: 5px;
   min-height: 28px;
   border-radius: 99px;
-  background-color: rgba(148, 163, 184, 0.25);
+  background-color: rgba(161, 161, 170, 0.25);
   margin: 2px;
 }
 
@@ -242,10 +242,10 @@ window.background.popup decoration {
 
 menu,
 .context-menu {
-  background-color: #101622;
+  background-color: #212631;
   background-image: none;
-  color: #cbd5e1;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #d4d4d8;
+  border: 1px solid rgba(255, 255, 255, 0.20);
   border-radius: 9px;
   padding: 5px;
   box-shadow: none;
@@ -257,7 +257,7 @@ menu menuitem,
 .context-menu menuitem {
   background-color: transparent;
   background-image: none;
-  color: #cbd5e1;
+  color: #d4d4d8;
   border: 1px solid transparent;
   border-radius: 6px;
   padding: 6px 10px;
@@ -267,25 +267,25 @@ menu menuitem:hover,
 .context-menu menuitem:hover {
   background-color: rgba(56, 189, 248, 0.15);
   background-image: none;
-  border-color: rgba(56, 189, 248, 0.28);
-  color: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.34);
+  color: #f4f4f5;
 }
 
 /* Muted keyboard shortcuts (Ctrl+T, etc.) */
 menu menuitem accelerator,
 .context-menu menuitem accelerator {
-  color: #64748b;
+  color: #71717a;
 }
 
 menu menuitem:hover accelerator,
 .context-menu menuitem:hover accelerator {
-  color: #94a3b8;
+  color: #9ca3af;
 }
 
 /* Submenu arrows */
 menu menuitem arrow,
 .context-menu menuitem arrow {
-  color: #64748b;
+  color: #71717a;
 }
 
 menu menuitem:hover arrow,
@@ -297,14 +297,14 @@ menu menuitem:hover arrow,
 menu menuitem:disabled,
 menu menuitem:disabled label,
 menu menuitem:disabled accelerator {
-  color: #475569;
+  color: #71717a;
   background-color: transparent;
 }
 
 /* Quiet hairline dividers */
 menu separator,
 .context-menu separator {
-  background-color: #202a38;
+  background-color: #262b35;
   background-image: none;
   min-height: 1px;
   margin: 4px 6px;

@@ -1,0 +1,482 @@
+/* ==========================================================================
+   PAVUCONTROL — Thunar-style GTK4 theme
+   Palette and chrome mirror ~/.config/gtk-3.0/gtk.css (Thunar).
+   ========================================================================== */
+
+/* Window canvas (#111318) */
+window.pavucontrol-window,
+window.pavucontrol-window.background {
+  background-color: #111318;
+  background-image: none;
+  color: #d4d4d8;
+}
+
+window.pavucontrol-window > box,
+window.pavucontrol-window notebook,
+window.pavucontrol-window notebook > stack {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* Page boxes carry the statusbar color so the bottom bar spans full width. */
+window.pavucontrol-window notebook > stack > box {
+  background-color: #1b1f27;
+  background-image: none;
+}
+
+window.pavucontrol-window scrolledwindow,
+window.pavucontrol-window viewport,
+window.pavucontrol-window viewport > box {
+  background-color: #111318;
+  background-image: none;
+}
+
+window.pavucontrol-window notebook > stack > box > scrolledwindow:not(:last-child) {
+  border-bottom: 1px solid #2a2f3a;
+}
+
+/* Tab strip: top chrome (#1b1f27) */
+window.pavucontrol-window notebook > header {
+  background-color: #1b1f27;
+  background-image: none;
+  border: none;
+  border-bottom: 1px solid #2a2f3a;
+  box-shadow: none;
+  padding: 0;
+}
+
+window.pavucontrol-window notebook > header.top {
+  border-bottom: 1px solid #2a2f3a;
+}
+
+window.pavucontrol-window notebook > header > tabs {
+  background-color: transparent;
+  margin: 0;
+  padding: 0 4px;
+}
+
+window.pavucontrol-window notebook > header > tabs > tab {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: #9ca3af;
+  font-weight: 600;
+  margin: 0 2px;
+  min-height: 36px;
+  min-width: 0;
+  outline: none;
+  padding: 0 14px;
+}
+
+window.pavucontrol-window notebook > header > tabs > tab:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window notebook > header > tabs > tab:checked {
+  background-color: rgba(56, 189, 248, 0.08);
+  box-shadow: inset 0 -2px #38bdf8;
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window notebook > header > tabs > tab:checked:hover {
+  background-color: rgba(56, 189, 248, 0.12);
+  box-shadow: inset 0 -2px #38bdf8;
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window notebook > header > tabs > tab label {
+  color: #9ca3af;
+}
+
+window.pavucontrol-window notebook > header > tabs > tab:hover label,
+window.pavucontrol-window notebook > header > tabs > tab:checked label {
+  color: #f4f4f5;
+}
+
+/* Text hierarchy */
+window.pavucontrol-window label:disabled {
+  color: #71717a;
+}
+
+/* Volume percentage labels sit directly after the scale. */
+window.pavucontrol-window box.horizontal > scale + label {
+  color: #9ca3af;
+}
+
+/* Row dividers */
+window.pavucontrol-window separator {
+  background-color: #262b35;
+  background-image: none;
+  border: none;
+  min-height: 1px;
+  min-width: 1px;
+}
+
+window.pavucontrol-window notebook > stack > box > separator {
+  background-color: transparent;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Bottom "Show:" bar: statusbar chrome (#1b1f27) */
+window.pavucontrol-window notebook > stack > box > box:last-child {
+  background-color: #1b1f27;
+  background-image: none;
+  border-top: none;
+  color: #9ca3af;
+  padding: 8px 12px;
+}
+
+window.pavucontrol-window notebook > stack > box > box:last-child label {
+  color: #9ca3af;
+}
+
+/* Buttons */
+window.pavucontrol-window button {
+  background-color: #171a21;
+  background-image: none;
+  border: 1px solid #2a2f3a;
+  border-radius: 6px;
+  box-shadow: none;
+  color: #d4d4d8;
+  min-height: 28px;
+  padding: 4px 8px;
+  text-shadow: none;
+}
+
+window.pavucontrol-window button:hover {
+  background-color: #1b1f27;
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window button:active,
+window.pavucontrol-window button:checked {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window button:disabled {
+  background-color: #151820;
+  border-color: #262b35;
+  color: #71717a;
+}
+
+window.pavucontrol-window button.flat {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+window.pavucontrol-window button.flat:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window button.flat:active,
+window.pavucontrol-window button.flat:checked {
+  background-color: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+}
+
+/* Combo boxes: recessed field (#0c0e12) */
+window.pavucontrol-window button.combo,
+window.pavucontrol-window combobox > box > button.combo {
+  background-color: #0c0e12;
+  background-image: none;
+  border: 1px solid #2a2f3a;
+  border-radius: 6px;
+  box-shadow: none;
+  color: #e5e7eb;
+  min-height: 28px;
+  padding: 3px 8px;
+}
+
+window.pavucontrol-window button.combo:hover,
+window.pavucontrol-window combobox > box > button.combo:hover {
+  background-color: #202530;
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window combobox > box > button.combo:focus {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+window.pavucontrol-window combobox arrow {
+  color: #9ca3af;
+  min-height: 16px;
+  min-width: 16px;
+}
+
+window.pavucontrol-window combobox cellview {
+  color: #e5e7eb;
+}
+
+/* Popover menus and combo drop-downs (#212631) */
+window.pavucontrol-window popover.background > contents,
+window.pavucontrol-window popover.menu.background > contents {
+  background-color: #212631;
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 9px;
+  box-shadow: none;
+  color: #d4d4d8;
+  padding: 5px;
+}
+
+window.pavucontrol-window popover.background > arrow {
+  background-color: #212631;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+}
+
+window.pavucontrol-window popover.menu modelbutton {
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #d4d4d8;
+  min-height: 30px;
+  padding: 0 10px;
+}
+
+window.pavucontrol-window popover.menu modelbutton:hover,
+window.pavucontrol-window popover.menu modelbutton:selected {
+  background-color: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.34);
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window popover.menu accelerator {
+  color: #71717a;
+}
+
+window.pavucontrol-window popover.menu separator {
+  background-color: #262b35;
+  margin: 4px 6px;
+}
+
+window.pavucontrol-window popover listview {
+  background-color: transparent;
+  color: #d4d4d8;
+}
+
+window.pavucontrol-window popover listview > row {
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+window.pavucontrol-window popover listview > row:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window popover listview > row:selected {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #f4f4f5;
+}
+
+/* Volume scales */
+window.pavucontrol-window scale {
+  color: #d4d4d8;
+}
+
+window.pavucontrol-window scale > trough {
+  background-color: #171a21;
+  background-image: none;
+  border: 1px solid #262b35;
+  border-radius: 99px;
+  box-shadow: none;
+  min-height: 4px;
+}
+
+window.pavucontrol-window scale > trough > highlight {
+  background-color: #38bdf8;
+  background-image: none;
+  border: 1px solid #38bdf8;
+  border-radius: 99px;
+  margin: -1px;
+}
+
+window.pavucontrol-window scale > trough > fill {
+  background-color: #171a21;
+  background-image: none;
+  border: 1px solid #262b35;
+  border-radius: 99px;
+  margin: -1px;
+}
+
+window.pavucontrol-window scale > trough > slider {
+  background-color: #e5e7eb;
+  background-image: none;
+  border: 1px solid #9ca3af;
+  border-radius: 100%;
+  box-shadow: none;
+  margin: -6px;
+  min-height: 16px;
+  min-width: 16px;
+}
+
+window.pavucontrol-window scale > trough > slider:hover,
+window.pavucontrol-window scale > trough > slider:active {
+  background-color: #f4f4f5;
+  border-color: #38bdf8;
+}
+
+window.pavucontrol-window scale > trough:disabled {
+  background-color: #151820;
+  border-color: #262b35;
+}
+
+window.pavucontrol-window scale > trough > highlight:disabled {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+window.pavucontrol-window scale > marks {
+  color: #71717a;
+}
+
+window.pavucontrol-window scale > marks indicator {
+  background-color: #71717a;
+}
+
+/* Peak volume meters */
+window.pavucontrol-window progressbar > trough {
+  background-color: #171a21;
+  background-image: none;
+  border: 1px solid #262b35;
+  border-radius: 99px;
+  box-shadow: none;
+  min-height: 4px;
+}
+
+window.pavucontrol-window progressbar > trough > progress {
+  background-color: #38bdf8;
+  background-image: none;
+  border: 1px solid #38bdf8;
+  border-radius: 99px;
+  box-shadow: none;
+  min-height: 4px;
+}
+
+/* Entries, spin buttons, check buttons */
+window.pavucontrol-window entry {
+  background-color: #0c0e12;
+  background-image: none;
+  border: 1px solid #2a2f3a;
+  border-radius: 6px;
+  box-shadow: none;
+  caret-color: #38bdf8;
+  color: #e5e7eb;
+}
+
+window.pavucontrol-window entry:focus {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+window.pavucontrol-window spinbutton {
+  background-color: #0c0e12;
+  background-image: none;
+  border: 1px solid #2a2f3a;
+  border-radius: 6px;
+  box-shadow: none;
+  color: #e5e7eb;
+  min-height: 30px;
+  padding: 0;
+}
+
+window.pavucontrol-window spinbutton > text {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  color: #e5e7eb;
+  min-height: 0;
+  padding: 4px 8px;
+}
+
+window.pavucontrol-window spinbutton > button {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: #9ca3af;
+  min-height: 0;
+  padding: 0 4px;
+}
+
+window.pavucontrol-window spinbutton > button:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window checkbutton {
+  color: #d4d4d8;
+}
+
+window.pavucontrol-window check,
+window.pavucontrol-window radio {
+  background-color: #0c0e12;
+  background-image: none;
+  border: 1px solid #2a2f3a;
+  box-shadow: none;
+  color: #f4f4f5;
+}
+
+window.pavucontrol-window check:hover,
+window.pavucontrol-window radio:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+window.pavucontrol-window check:checked,
+window.pavucontrol-window radio:checked {
+  background-color: #38bdf8;
+  background-image: none;
+  border-color: #38bdf8;
+  box-shadow: none;
+  color: #111318;
+}
+
+/* Scrollbars */
+window.pavucontrol-window scrollbar {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+window.pavucontrol-window scrollbar > range > trough {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+window.pavucontrol-window scrollbar > range > trough > slider {
+  background-color: rgba(161, 161, 170, 0.25);
+  border: none;
+  border-radius: 99px;
+  box-shadow: none;
+  margin: 2px;
+  min-height: 28px;
+  min-width: 5px;
+}
+
+window.pavucontrol-window scrollbar.overlay-indicator:not(.dragging):not(.hovering) > range > trough > slider {
+  background-color: rgba(161, 161, 170, 0.25);
+  border: none;
+  box-shadow: none;
+  margin: 2px;
+  min-height: 28px;
+  min-width: 4px;
+}
+
+window.pavucontrol-window scrollbar > range > trough > slider:hover,
+window.pavucontrol-window scrollbar.overlay-indicator.dragging > range > trough > slider,
+window.pavucontrol-window scrollbar.overlay-indicator.hovering > range > trough > slider {
+  background-color: rgba(56, 189, 248, 0.55);
+}

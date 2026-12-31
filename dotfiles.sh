@@ -79,6 +79,8 @@ MOVES=(
   ".local/bin/nm-connection-editor|local-bin/.local/bin/nm-connection-editor"
   ".config/blueman-patch|blueman-patch/.config/blueman-patch"
   ".config/gtk-3.0|gtk/.config/gtk-3.0"
+  ".config/gtk-4.0/gtk.css|gtk/.config/gtk-4.0/gtk.css"
+  ".config/gtk-4.0/settings.ini|gtk/.config/gtk-4.0/settings.ini"
   ".themes|themes/.themes"
   ".config/wireplumber|wireplumber/.config/wireplumber"
   ".config/xfce4|xfce4/.config/xfce4"
