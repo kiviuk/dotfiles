@@ -1,7 +1,7 @@
 # Ghostty configuration adapted from ~/.config/alacritty/alacritty.toml
 
-# Match Alacritty's TERM setting.
-env = TERM=xterm-256color
+# Use Ghostty's TERM so tmux reports the Kitty-capable outer terminal.
+env = TERM=xterm-ghostty
 
 # Window appearance
 focus-follows-mouse = true
