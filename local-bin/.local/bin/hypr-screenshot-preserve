@@ -3,6 +3,9 @@
 # The frozen image stays visible, so pop-ups stay visible and in the capture.
 set -euo pipefail
 
+inbox_dir="${PIAGENT_SCREENSHOT_INBOX:-/dev/shm/piagent-inbox}"
+shot_tmp=""
+
 log() {
     logger -t hypr-screenshot "$*" 2>/dev/null || true
 }
@@ -12,6 +15,10 @@ fail() {
     notify-send -u normal "Screenshot failed" "$*" 2>/dev/null || true
 }
 
+if [ ! -d "$inbox_dir" ]; then
+    install -d -m 2750 -g pi "$inbox_dir" 2>/dev/null || true
+fi
+
 focus_target=$(hyprctl activewindow -j 2>/dev/null | jq -r '.address // empty' 2>/dev/null || true)
 log "start focus=${focus_target:-none}"
 
@@ -20,6 +27,9 @@ picker_pid=$!
 
 cleanup() {
     kill "$picker_pid" 2>/dev/null || true
+    if [ -n "$shot_tmp" ] && [ -e "$shot_tmp" ]; then
+        rm -f -- "$shot_tmp" 2>/dev/null || true
+    fi
     # slurp grabs the keyboard. Give focus back to the terminal so it sees
     # the next keypress and clears any stale modifier state.
     if [ -n "$focus_target" ]; then
@@ -41,14 +51,31 @@ geom=$(slurp) || {
 }
 log "geometry=$geom"
 
+if ! shot_tmp=$(mktemp "$inbox_dir/.screenshot.XXXXXX" 2>/dev/null); then
+    shot_tmp=$(mktemp "${TMPDIR:-/tmp}/hypr-screenshot.XXXXXX")
+    log "inbox unavailable, saving only clipboard"
+fi
+
 set +e
-grim -g "$geom" - | wl-copy --type image/png
-status=("${PIPESTATUS[@]}")
+grim -g "$geom" - > "$shot_tmp"
+grim_status=$?
+if [ "$grim_status" -eq 0 ]; then
+    wl-copy --type image/png < "$shot_tmp"
+    copy_status=$?
+else
+    copy_status=1
+fi
 set -e
 
-if [ "${status[0]}" -ne 0 ] || [ "${status[1]}" -ne 0 ]; then
-    fail "capture failed grim=${status[0]} wl-copy=${status[1]} geometry=$geom"
+if [ "$grim_status" -ne 0 ] || [ "$copy_status" -ne 0 ]; then
+    fail "capture failed grim=${grim_status} wl-copy=${copy_status} geometry=$geom"
     exit 1
 fi
 
-log "copied image/png geometry=$geom"
+if [[ "$shot_tmp" == "$inbox_dir/"* ]]; then
+    chmod 0640 "$shot_tmp"
+    mv -f -- "$shot_tmp" "$inbox_dir/latest.png"
+    shot_tmp=""
+fi
+
+log "copied image/png geometry=$geom inbox=${inbox_dir}/latest.png"
