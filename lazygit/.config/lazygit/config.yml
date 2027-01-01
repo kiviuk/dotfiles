@@ -30,6 +30,25 @@ gui:
     defaultFgColor:
       - "#CBE0F0"
 quitOnTopLevelReturn: true
+git:
+  diffRenderers:
+    - type: stdinFilter
+      name: diffbandit
+      colorArg: never
+      command: diffbandit pager --kitty --{{colorScheme}} --width={{width}}
+
+    - type: extDiff
+      name: diffbandit ext-diff
+      command: diffbandit ext-diff --kitty --{{colorScheme}} --width={{width}} --context={{diffContext}}
+
+    - type: stdinFilter
+      name: diffbandit cells
+      colorArg: never
+      command: diffbandit pager --cells --{{colorScheme}} --width={{width}}
+
+    - type: builtin
+      name: lazygit builtin
+      lineNumbers: true
 customCommands:
   - key: "x"
     context: "files"
