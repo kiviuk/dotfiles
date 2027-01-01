@@ -24,6 +24,9 @@ LOCK_FILE = os.path.join(CACHE_DIR, "audio-hub.lock")
 PID_FILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "audio-hub.pid")
 CARD_WIDTH = 420
 REFRESH_MS = 2000
+HIDDEN_OUTPUT_PATTERNS = (
+    "ga106 high definition audio controller",
+)
 
 
 def run(cmd, timeout=6):
@@ -40,6 +43,27 @@ def pactl_json(*args):
     except Exception:
         return []
 
+
+
+def open_pavucontrol():
+    try:
+        clients = json.loads(run(["hyprctl", "-j", "clients"]))
+    except Exception:
+        clients = []
+    for client in clients:
+        if (client.get("class") or "").lower() == "pavucontrol":
+            run(["hyprctl", "dispatch", "focuswindow", f"address:{client['address']}"])
+            return
+    try:
+        done = subprocess.run(["pgrep", "-x", "pavucontrol"], capture_output=True, text=True)
+        for pid in done.stdout.split():
+            try:
+                os.kill(int(pid), 15)
+            except Exception:
+                pass
+    except Exception:
+        pass
+    subprocess.Popen(["pavucontrol"])
 
 def volume_percent(item):
     for channel in (item.get("volume") or {}).values():
@@ -97,10 +121,9 @@ def bluetooth_audio_devices():
 
 
 class AudioHub(Gtk.Box):
-    def __init__(self, on_close):
+    def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.get_style_context().add_class("card")
-        self._on_close = on_close
         self._popup_open = False
         self._volume_timer = None
         self._pending_volume = None
@@ -109,11 +132,6 @@ class AudioHub(Gtk.Box):
         title = Gtk.Label(label="Audio", xalign=0)
         title.get_style_context().add_class("title")
         header.pack_start(title, True, True, 0)
-
-        close_btn = Gtk.Button(label="Close")
-        close_btn.get_style_context().add_class("mini")
-        close_btn.connect("clicked", lambda *_: on_close())
-        header.pack_end(close_btn, False, False, 0)
 
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self.pack_start(header, False, False, 0)
@@ -162,9 +180,13 @@ class AudioHub(Gtk.Box):
             self._section("HEADSET")
             for dev in devices:
                 self.body.pack_start(self._bt_block(dev, cards.get(dev["card"])), False, False, 0)
+            self._divider()
 
         self._section("OUTPUT")
         for sink in sinks:
+            haystack = f"{sink.get('name', '')} {sink.get('description', '')}".lower()
+            if any(pattern in haystack for pattern in HIDDEN_OUTPUT_PATTERNS):
+                continue
             self.body.pack_start(
                 self._device_block("sink", sink, sink["name"] == default_sink), False, False, 0
             )
@@ -181,13 +203,18 @@ class AudioHub(Gtk.Box):
             )
 
         tools = Gtk.Box(spacing=6, homogeneous=True)
-        for label, cmd in (
-            ("Open pavucontrol", ["pavucontrol"]),
-            ("Bluetooth manager", ["env", "GTK_THEME=BluemanThunar", "/usr/bin/blueman-manager"]),
+        for label, action in (
+            ("Open pavucontrol", open_pavucontrol),
+            (
+                "Bluetooth manager",
+                lambda: subprocess.Popen(
+                    ["env", "GTK_THEME=BluemanThunar", "/usr/bin/blueman-manager"]
+                ),
+            ),
         ):
             button = Gtk.Button(label=label)
             button.get_style_context().add_class("mini")
-            button.connect("clicked", lambda _b, c=cmd: subprocess.Popen(c))
+            button.connect("clicked", lambda _b, action=action: action())
             tools.pack_start(button, True, True, 0)
         self.body.pack_start(tools, False, False, 4)
         self.body.show_all()
@@ -197,19 +224,33 @@ class AudioHub(Gtk.Box):
         label.get_style_context().add_class("section")
         self.body.pack_start(label, False, False, 2)
 
+    def _divider(self):
+        divider = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
+        divider.get_style_context().add_class("section-divider")
+        divider.set_margin_top(10)
+        divider.set_margin_bottom(10)
+        self.body.pack_start(divider, False, False, 0)
+
     # ---------- widgets ----------
 
     def _bt_block(self, dev, card):
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         box.get_style_context().add_class("block")
+        box.set_margin_top(2)
+        box.set_margin_bottom(8)
 
         top = Gtk.Box(spacing=6)
         icon = Gtk.Label(label="󰋋")
         icon.get_style_context().add_class("icon")
+        if not dev["connected"]:
+            icon.get_style_context().add_class("disconnected")
         top.pack_start(icon, False, False, 0)
 
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        text.pack_start(Gtk.Label(label=dev["name"], xalign=0), False, False, 0)
+        name_label = Gtk.Label(label=dev["name"], xalign=0)
+        if not dev["connected"]:
+            name_label.get_style_context().add_class("disconnected")
+        text.pack_start(name_label, False, False, 0)
 
         if dev["connected"]:
             status = "connected"
@@ -218,7 +259,9 @@ class AudioHub(Gtk.Box):
         else:
             status = "not connected"
         status_label = Gtk.Label(label=status, xalign=0)
-        status_label.get_style_context().add_class("dim")
+        status_label.get_style_context().add_class("connected" if dev["connected"] else "dim")
+        if not dev["connected"]:
+            status_label.get_style_context().add_class("disconnected")
         text.pack_start(status_label, False, False, 0)
         top.pack_start(text, True, True, 0)
 
@@ -243,7 +286,15 @@ class AudioHub(Gtk.Box):
                 combo.set_active_id(active)
             combo.connect("changed", self._on_profile_changed, dev["card"])
             combo.connect("notify::popup-shown", self._on_popup_shown)
-            box.pack_start(combo, False, False, 0)
+
+            profile_row = Gtk.Box(spacing=6)
+            profile_row.set_margin_start(28)
+            profile_row.set_margin_top(4)
+            profile_label = Gtk.Label(label="Profile")
+            profile_label.get_style_context().add_class("dim")
+            profile_row.pack_start(profile_label, False, False, 0)
+            profile_row.pack_start(combo, True, True, 0)
+            box.pack_start(profile_row, False, False, 0)
 
         return box
 
@@ -367,7 +418,7 @@ def main():
         Gtk.main_quit()
         return True
 
-    hub = AudioHub(quit_window)
+    hub = AudioHub()
 
     css = Gtk.CssProvider()
     css.load_from_data(
@@ -376,8 +427,12 @@ def main():
         b"label { color: #cdd6f4; font-family: 'JetBrainsMono Nerd Font', monospace; font-size: 13px; }\n"
         b"label.title { color: #89b4fa; font-size: 15px; }\n"
         b"label.section { color: #89b4fa; font-size: 11px; }\n"
+        b"separator.section-divider { background-color: #313244; min-height: 1px; border: none; }\n"
         b"label.dim { color: #a6adc8; font-size: 11px; }\n"
+        b"label.connected { color: #a6e3a1; font-size: 11px; }\n"
+        b"label.disconnected { color: #6c7086; }\n"
         b"label.icon { color: #89b4fa; font-size: 16px; }\n"
+        b"label.icon.disconnected { color: #6c7086; }\n"
         b"button { background: #313244; color: #cdd6f4; border: 1px solid #45475a; border-radius: 4px; padding: 2px 8px; }\n"
         b"button.mini { font-size: 11px; padding: 1px 6px; }\n"
         b"button.mini.active { background: #f38ba8; color: #1e1e2e; }\n"

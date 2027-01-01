@@ -12,4 +12,16 @@
 	<startup-notify/>
 	<directories/>
 </action>
+<action>
+	<icon>system-software-install</icon>
+	<name>Install Flatpak</name>
+	<submenu></submenu>
+	<unique-id>1798764000000000-1</unique-id>
+	<command>ghostty -e bash -c 'flatpak install --user "$1"; echo; read -r -p "Press Enter to close..."' _ %f</command>
+	<description>Install the selected Flatpak bundle</description>
+	<range>1</range>
+	<patterns>*.flatpak</patterns>
+	<startup-notify/>
+	<other-files/>
+</action>
 </actions>
