@@ -1,7 +1,16 @@
-pi-bind ~/.local .local
-pi-bind ~/bin bin
-pi-bind ~/documents/Documents Documents
-pi-bind ~/dotfiles dotfiles
-pi-bind ~/Projects/helium-extensions Projects/helium-extensions
+HOME="/home/mobe"
+HOME_PIAGENT="/home/piagent"
+
+pi-bind $HOME/.local .local
+pi-bind $HOME/bin bin
+pi-bind $HOME/documents/Documents Documents
+pi-bind $HOME/dotfiles dotfiles
+pi-bind $HOME/Projects/helium-extensions Projects/helium-extensions
+
+# Mount the piagent config directory to the shared piagent home directory.
+sudo env USER=mobe $HOME/bin/pi-bind $HOME_PIAGENT/.pi/agent piagent-config
+
+# Run hardening after all bind mounts are active.
+sudo bash /home/mobe/bin/piagent-hardening.sh
 
 ls -al /srv/piagent

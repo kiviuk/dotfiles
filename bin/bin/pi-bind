@@ -4,16 +4,60 @@ set -euo pipefail
 SHARED_ROOT="/srv/piagent"
 GROUP="pi"
 OWNER="${USER}"
+FSTAB="/etc/fstab"
 
 # Usage message
 usage() {
   cat <<EOF
 Usage:
-  pi-bind <project-dir> [mount-name]   Bind-mount project into $SHARED_ROOT and set $GROUP ACLs
+  pi-bind <project-dir> [mount-name]   Bind-mount project into $SHARED_ROOT, set $GROUP ACLs, and add it to /etc/fstab
   pi-bind -u <mount-name|dir>          Unmount from $SHARED_ROOT
   pi-bind -l | --list                  List mounts as mount-name:dir
 EOF
   exit 1
+}
+
+# Escape a path for use in /etc/fstab.
+fstab_escape() {
+  local value="$1"
+  value="${value//\\/\\\\}"
+  value="${value// /\\040}"
+  value="${value//$'\t'/\\011}"
+  printf '%s' "$value"
+}
+
+# Add a bind mount to /etc/fstab when it is not present yet.
+add_fstab_entry() {
+  local src="$1"
+  local dst="$2"
+  local fsrc fdst
+
+  fsrc="$(fstab_escape "$src")"
+  fdst="$(fstab_escape "$dst")"
+
+  # Skip if this exact source and target pair is already listed.
+  if awk -v s="$fsrc" -v d="$fdst" \
+      '$1 == s && $2 == d { found = 1 } END { exit !found }' "$FSTAB"; then
+    echo "fstab already has: $src -> $dst"
+    return 0
+  fi
+
+  # Refuse to add a second entry for the same mount point.
+  if awk -v d="$fdst" \
+      '$2 == d { found = 1 } END { exit !found }' "$FSTAB"; then
+    echo "Error: fstab already has a different entry for $dst" >&2
+    return 1
+  fi
+
+  # Add a newline if the file has an incomplete last line.
+  if [[ -s "$FSTAB" ]] && [[ "$(tail -c 1 "$FSTAB" | wc -l)" -eq 0 ]]; then
+    printf '\n' | sudo tee -a "$FSTAB" >/dev/null
+  fi
+
+  # Add a tab-separated bind entry.
+  printf '%s\t%s\tnone bind 0 0\n' "$fsrc" "$fdst" |
+    sudo tee -a "$FSTAB" >/dev/null
+  echo "Added to fstab: $src -> $dst"
 }
 
 # Require an argument
@@ -105,6 +149,12 @@ sudo install -d -m 2770 -o "$OWNER" -g "$GROUP" "$(dirname "$dst")"
 
 # Check if already mounted
 if mountpoint -q "$dst"; then
+  current_source="$(findmnt -rn -o FSROOT -M "$dst" | head -n 1 || true)"
+  if [[ -n "$current_source" && "$current_source" != "$src" ]]; then
+    echo "Error: $dst is mounted from $current_source, not $src" >&2
+    exit 1
+  fi
+  add_fstab_entry "$src" "$dst"
   echo "Already mounted: $dst"
   exit 0
 fi
@@ -115,11 +165,21 @@ if [[ -e "$dst" ]] && [[ -n "$(sudo ls -A "$dst" 2>/dev/null)" ]]; then
   exit 1
 fi
 
+# Refuse if fstab already maps this mount point to a different source.
+fsrc="$(fstab_escape "$src")"
+fdst="$(fstab_escape "$dst")"
+if awk -v s="$fsrc" -v d="$fdst" \
+    '$2 == d && $1 != s { found = 1 } END { exit !found }' "$FSTAB"; then
+  echo "Error: fstab already has a different entry for $dst" >&2
+  exit 1
+fi
+
 # Create the mount point, mount the source, and set ACLs
 sudo install -d -m 770 -o "$OWNER" -g "$GROUP" "$dst"
 sudo mount --bind "$src" "$dst"
-sudo setfacl -R -m "g:${GROUP}:rwX" "$src"
-sudo find "$src" -type d -exec setfacl -m "d:g:${GROUP}:rwX" {} +
+sudo setfacl -R -m "g:${GROUP}:rX" "$src"
+sudo find "$src" -type d -exec setfacl -m "d:g:${GROUP}:rX" {} +
+add_fstab_entry "$src" "$dst"
 
 # Print the mount details
 echo "Mounted: $src -> $dst"
