@@ -5,6 +5,7 @@ SHARED_ROOT="/srv/piagent"
 GROUP="pi"
 OWNER="${USER}"
 
+# Usage message
 usage() {
   cat <<EOF
 Usage:
@@ -15,8 +16,10 @@ EOF
   exit 1
 }
 
+# Require an argument
 [[ $# -lt 1 ]] && usage
 
+# List mounts
 if [[ "$1" == "-l" || "$1" == "--list" ]]; then
   [[ $# -ne 1 ]] && usage
   findmnt -rn -o TARGET,FSROOT | while read -r target source; do
@@ -27,6 +30,7 @@ if [[ "$1" == "-l" || "$1" == "--list" ]]; then
   exit 0
 fi
 
+# Unmount
 if [[ "$1" == "-u" || "$1" == "--unmount" ]]; then
   [[ $# -ne 2 ]] && usage
   target="$2"
@@ -52,17 +56,20 @@ fi
 
 [[ $# -gt 2 ]] && usage
 
+# Check that setfacl is available
 command -v setfacl >/dev/null 2>&1 || {
   echo "Error: setfacl not found (install the 'acl' package)." >&2
   exit 1
 }
 
+# Refuse to share / or $HOME
 src="$(realpath -m "$1")"
 if [[ "$src" == "/" || "$src" == "$HOME" ]]; then
   echo "Refusing to share $src — pick a specific project directory." >&2
   exit 1
 fi
 
+# Reject invalid mount names (empty, ., or .. path segments)
 name="${2:-$(basename "$src")}"
 if [[ -z "$name" ]]; then
   echo "Invalid mount name: $name" >&2
@@ -76,8 +83,14 @@ for part in "${name_parts[@]}"; do
   fi
 done
 
+# Reject if source equals the destination (to avoid mounting over itself)
 dst="$SHARED_ROOT/$name"
+if [[ "$src" == "$dst" ]]; then
+  echo "Error: source and target are the same: $src" >&2
+  exit 1
+fi
 
+# Create the source directory if it does not exist
 if [[ ! -e "$src" ]]; then
   mkdir -p "$src"
   echo "Created: $src"
@@ -86,23 +99,28 @@ elif [[ ! -d "$src" ]]; then
   exit 1
 fi
 
+# Ensure the shared root and the parent of the destination exist
 sudo install -d -m 2770 -o "$OWNER" -g "$GROUP" "$SHARED_ROOT"
 sudo install -d -m 2770 -o "$OWNER" -g "$GROUP" "$(dirname "$dst")"
 
+# Check if already mounted
 if mountpoint -q "$dst"; then
   echo "Already mounted: $dst"
   exit 0
 fi
 
+# Refuse to mount over a non-empty directory
 if [[ -e "$dst" ]] && [[ -n "$(sudo ls -A "$dst" 2>/dev/null)" ]]; then
   echo "Refusing to mount over non-empty directory: $dst" >&2
   exit 1
 fi
 
+# Create the mount point, mount the source, and set ACLs
 sudo install -d -m 770 -o "$OWNER" -g "$GROUP" "$dst"
 sudo mount --bind "$src" "$dst"
 sudo setfacl -R -m "g:${GROUP}:rwX" "$src"
 sudo find "$src" -type d -exec setfacl -m "d:g:${GROUP}:rwX" {} +
 
+# Print the mount details
 echo "Mounted: $src -> $dst"
 echo "Start Pi there: cd \"$dst\" && pia"
