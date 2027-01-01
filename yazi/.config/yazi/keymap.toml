@@ -1,7 +1,7 @@
 [[mgr.prepend_keymap]]
 on = "<Esc>"
-run = "quit"
-desc = "Quit the process"
+run = "plugin autosession-position -- save-and-quit"
+desc = "Save session and quit"
 
 [[mgr.prepend_keymap]]
 on = "q"

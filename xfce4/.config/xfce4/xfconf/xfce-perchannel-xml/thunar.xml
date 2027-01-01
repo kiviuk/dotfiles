@@ -8,7 +8,7 @@
   <property name="last-sort-column" type="string" value="THUNAR_COLUMN_NAME"/>
   <property name="last-sort-order" type="string" value="GTK_SORT_ASCENDING"/>
   <property name="last-details-view-zoom-level" type="string" value="THUNAR_ZOOM_LEVEL_38_PERCENT"/>
-  <property name="last-details-view-column-widths" type="string" value="50,123,115,50,50,736,50,50,349,50,50,64,50,128"/>
+  <property name="last-details-view-column-widths" type="string" value="50,123,115,50,50,736,50,50,321,50,50,64,50,156"/>
   <property name="last-image-preview-visible" type="bool" value="true"/>
   <property name="misc-single-click" type="bool" value="true"/>
   <property name="last-restore-tabs" type="bool" value="true"/>
@@ -20,7 +20,7 @@
   <property name="last-menubar-visible" type="bool" value="true"/>
   <property name="misc-confirm-close-multiple-tabs" type="bool" value="false"/>
   <property name="last-tabs-left" type="array">
-    <value type="string" value="file:///home/mobe/Projects"/>
+    <value type="string" value="file:///home/mobe/Downloads"/>
   </property>
   <property name="misc-symbolic-icons-in-toolbar" type="bool" value="false"/>
 </channel>
