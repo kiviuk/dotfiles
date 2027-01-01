@@ -51,6 +51,10 @@ alias lint='$(git rev-parse --show-toplevel)/.githooks/pre-commit'
 alias toggle-hooks='python $(git rev-parse --show-toplevel)/scripts/git_scripts/toggle_hooks.py'
 alias vig='svi $(git rev-parse --show-toplevel)/.gitignore'
 
+# =========================================== REBOOT ===========================================
+alias reboot='sudo systemctl reboot'
+
+# ============================================ RUFF ============================================
 run_ruff() {
   local pt
 
