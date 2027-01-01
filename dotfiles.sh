@@ -131,6 +131,8 @@ Commands:
   stow [pkg...]         run GNU Stow on the named packages, or all packages: put links in ~ that point to the repo files
   unstow [pkg...]       run GNU Stow -D on the named packages, or all packages: remove the links from ~
   restow [pkg...]       run GNU Stow -R on the named packages, or all packages: remove the links from ~ and put them back
+  repair [pkg...]       find overwritten stowed files in ~, list them, ask for confirmation,
+                        then move the current files into the repo and recreate their symlinks
   status                show the Stow state of each path in MOVES (path printed relative to ~):
                         OK       ~ path is a symlink that resolves to the dotfiles Git repo path
                         MISSING  not stowed: absent in both places, absent in ~ but present in the dotfiles
@@ -304,6 +306,64 @@ cmd_restow() {
   resolve_packages "$@"
   stow -R -d "$REPO" -t "$HOME" "${SELECTED[@]}"
   printf 'restowed packages: %s\n' "${SELECTED[*]}"
+}
+
+cmd_repair() {
+  local entry home_rel repo_rel pkg src dst answer i link_dir rel
+  local -a cand_home=() cand_repo=()
+
+  resolve_packages "$@"
+
+  for entry in "${MOVES[@]}"; do
+    home_rel="${entry%%|*}"
+    repo_rel="${entry#*|}"
+    pkg="${repo_rel%%/*}"
+    if ! is_selected "$pkg"; then
+      continue
+    fi
+
+    src="$HOME/$home_rel"
+    dst="$REPO/$repo_rel"
+    if [ ! -L "$src" ] && [ -f "$src" ] && [ ! -L "$dst" ] && [ -f "$dst" ]; then
+      cand_home+=("$home_rel")
+      cand_repo+=("$repo_rel")
+    fi
+  done
+
+  if [ "${#cand_home[@]}" -eq 0 ]; then
+    printf 'repair: no overwritten stowed files found\n'
+    return 0
+  fi
+
+  printf 'Overwritten stowed files:\n'
+  for i in "${!cand_home[@]}"; do
+    printf '  %s\n' "${cand_home[$i]}"
+  done
+  printf 'Replace repo copies with the current files and restow them? [y/N] '
+  if ! IFS= read -r answer; then
+    answer=""
+  fi
+
+  case "$answer" in
+    y|Y|yes|YES|Yes) ;;
+    *)
+      printf 'repair cancelled: nothing changed\n'
+      return 0
+      ;;
+  esac
+
+  for i in "${!cand_home[@]}"; do
+    home_rel="${cand_home[$i]}"
+    repo_rel="${cand_repo[$i]}"
+    src="$HOME/$home_rel"
+    dst="$REPO/$repo_rel"
+
+    mv -f -- "$src" "$dst"
+    link_dir="$(dirname -- "$src")"
+    rel="$(realpath --relative-to="$link_dir" -- "$dst")"
+    ln -s -- "$rel" "$src"
+    printf 'repaired %s\n' "$home_rel"
+  done
 }
 
 cmd_status() {
@@ -534,6 +594,7 @@ case "${1:-help}" in
   stow) shift; cmd_stow "$@" ;;
   unstow) shift; cmd_unstow "$@" ;;
   restow) shift; cmd_restow "$@" ;;
+  repair) shift; cmd_repair "$@" ;;
   status) shift; cmd_status "$@" ;;
   verify) shift; cmd_verify "$@" ;;
   reload) shift; cmd_reload "$@" ;;
