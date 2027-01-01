@@ -36,6 +36,7 @@ MAX_FILE_BYTES=$((5 * 1024 * 1024))
 # 3. bash ./dotfiles.sh status to check that both paths show OK.
 MOVES=(
   "bin|bin/bin"
+  "Documents|public/documents/Documents"
   ".zshrc|zsh/.zshrc"
   ".zshenv|zsh/.zshenv"
   ".zprofile|zsh/.zprofile"
