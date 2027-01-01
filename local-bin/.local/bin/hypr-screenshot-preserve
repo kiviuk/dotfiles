@@ -72,10 +72,17 @@ if [ "$grim_status" -ne 0 ] || [ "$copy_status" -ne 0 ]; then
     exit 1
 fi
 
+final_name=""
 if [[ "$shot_tmp" == "$inbox_dir/"* ]]; then
     chmod 0640 "$shot_tmp"
-    mv -f -- "$shot_tmp" "$inbox_dir/latest.png"
+    suffix="${shot_tmp##*.}"
+    final_name="$inbox_dir/shot-$(date +%Y%m%d-%H%M%S)-${suffix}.png"
+    mv -f -- "$shot_tmp" "$final_name"
     shot_tmp=""
 fi
 
-log "copied image/png geometry=$geom inbox=${inbox_dir}/latest.png"
+if [ -n "$final_name" ]; then
+    log "copied image/png geometry=$geom inbox=$final_name"
+else
+    log "copied image/png geometry=$geom inbox=unavailable"
+fi
