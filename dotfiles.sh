@@ -37,6 +37,7 @@ MAX_FILE_BYTES=$((5 * 1024 * 1024))
 MOVES=(
   "bin|bin/bin"
   "Documents|public/documents/Documents"
+  ".config/workmux|workmux/.config/workmux"
   ".zshrc|zsh/.zshrc"
   ".zshenv|zsh/.zshenv"
   ".zprofile|zsh/.zprofile"
