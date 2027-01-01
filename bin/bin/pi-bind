@@ -54,8 +54,8 @@ add_fstab_entry() {
     printf '\n' | sudo tee -a "$FSTAB" >/dev/null
   fi
 
-  # Add a tab-separated bind entry.
-  printf '%s\t%s\tnone bind 0 0\n' "$fsrc" "$fdst" |
+  # Add a tab-separated bind entry, do not block boot in case of a failure.
+  printf '%s\t%s\tnone bind, nofail 0 0\n' "$fsrc" "$fdst" |
     sudo tee -a "$FSTAB" >/dev/null
   echo "Added to fstab: $src -> $dst"
 }
@@ -85,6 +85,7 @@ if [[ "$1" == "-u" || "$1" == "--unmount" ]]; then
   if mountpoint -q "$dst"; then
     source="$(findmnt -rn -o FSROOT -M "$dst" | head -n 1)"
     sudo umount "$dst"
+    remove_fstab_entry "$dst"
     sudo rmdir "$dst" 2>/dev/null || true
     if [[ -n "$source" ]]; then
       echo "Unmounted: $dst (source: $source)"
@@ -97,6 +98,26 @@ if [[ "$1" == "-u" || "$1" == "--unmount" ]]; then
   fi
   exit 0
 fi
+
+# Remove fstab entries for a mount point.
+remove_fstab_entry() {
+  local dst="$1"
+  local fdst tmp
+  fdst="$(fstab_escape "$dst")"
+
+  if ! awk -v d="$fdst" '$2 == d { found = 1 } END { exit !found }' "$FSTAB"; then
+    echo "fstab has no entry for: $dst"
+    return 0
+  fi
+
+  tmp="$(sudo mktemp "${FSTAB}.XXXXXX")"
+  awk -v d="$fdst" '$2 != d' "$FSTAB" | sudo tee "$tmp" >/dev/null
+  sudo chown --reference="$FSTAB" "$tmp"
+  sudo chmod --reference="$FSTAB" "$tmp"
+  sudo mv "$tmp" "$FSTAB"
+  echo "Removed from fstab: $dst"
+}
+
 
 [[ $# -gt 2 ]] && usage
 

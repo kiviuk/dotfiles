@@ -2,7 +2,6 @@ HOME="/home/mobe"
 HOME_PIAGENT="/home/piagent"
 
 pi-bind $HOME/.local .local
-pi-bind $HOME/bin bin
 pi-bind $HOME/documents/Documents Documents
 pi-bind $HOME/dotfiles dotfiles
 pi-bind $HOME/Projects/helium-extensions Projects/helium-extensions
