@@ -1,0 +1,1686 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-hs-theme="hyprsimple">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keybindings | hyprland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+  :root {
+    --space-3xs: 2px;
+    --space-2xs: 4px;
+    --space-xs: 8px;
+    --space-sm: 12px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 40px;
+    --space-2xl: 64px;
+    --space-3xl: 96px;
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-lg: 1.25rem;
+    --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+    --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+    --text-section: clamp(2rem, 2.5vw + 1rem, 3.25rem);
+    --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-micro: 120ms;
+    --container: 1440px;
+    --gutter: 64px;
+    --section-gap-s: 120px;
+    --font-display: "Familjen Grotesk", system-ui, sans-serif;
+    --font-body: "IBM Plex Sans", system-ui, sans-serif;
+    --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+    --radius-card: 8px;
+    --radius-input: 6px;
+    --rule-hair: 1px;
+    --tracking-display: -0.028em;
+    --display-weight: 600;
+    --nav-h: 64px;
+    --color-paper: #0b0f19;
+    --color-paper-2: #141823;
+    --color-paper-3: #1d212d;
+    --color-ink: #d8d9f7;
+    --color-ink-2: #bbbdd8;
+    --color-muted: #9b9cb4;
+    --color-rule: #282b38;
+    --color-rule-2: #5f626f;
+    --color-accent: #38bdf8;
+    --color-accent-ink: #0b0f19;
+    --color-accent-wash: #122b3d;
+    --color-accent-edge: #2880aa;
+    --color-focus: #38bdf8;
+    --color-key-face: #1b1f2b;
+    --color-key-edge: #06080e;
+    --color-code: #080b12;
+    --color-code-ink: #d8d9f7;
+  }
+
+  @media (max-width: 60rem) {
+    :root {
+      --gutter: 24px;
+      --section-gap-s: 80px;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    :root {
+      --gutter: 16px;
+      --section-gap-s: 56px;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    color-scheme: dark;
+    background-color: var(--color-paper);
+    height: 100%;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: 400 var(--text-lg)/1.5 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    transition: none;
+  }
+
+  kbd {
+    background: var(--color-key-face);
+    border: var(--rule-hair) solid var(--color-rule-2);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-input);
+    color: var(--color-ink);
+    font: 500 .82em/1 var(--font-outlier);
+    padding: var(--space-3xs) var(--space-xs);
+  }
+
+  .container {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 300;
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: var(--nav-h);
+    background: var(--color-paper);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .navbar__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .hs-brand {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--space-xs);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .hs-brand__mark {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .navbar__title {
+    color: var(--color-ink);
+    font: 600 var(--text-lg)/1 var(--font-display);
+    letter-spacing: -.02em;
+  }
+
+  .navbar__link {
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .navbar__link:hover {
+    color: var(--color-ink);
+  }
+
+  .navbar__link--active {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: .5em;
+  }
+
+  h1, h2, h3 {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--tracking-display);
+    min-width: 0;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .hs-section {
+    padding-block: var(--section-gap-s) 0;
+  }
+
+  .hs-section--top {
+    padding-top: var(--space-3xl);
+  }
+
+  .hs-keys-page .hs-section {
+    padding-top: 32px;
+  }
+
+  .hs-scroll {
+    flex: 1 1 0;
+    min-height: 80px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: var(--space-md);
+    scrollbar-gutter: stable;
+  }
+
+  .hs-scroll .hs-section {
+    padding-top: var(--space-md);
+  }
+
+  .hs-keys-page .hs-section--top {
+    background: var(--color-paper);
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-top: var(--space-lg);
+    scrollbar-gutter: stable;
+  }
+
+  .hs-list-bar {
+    background: var(--color-paper);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    flex: none;
+    overflow: hidden;
+    padding-block: var(--space-sm);
+    scrollbar-gutter: stable;
+  }
+
+  .hs-list-bar .hs-keys-page__count {
+    margin: var(--space-2xs) 0 0;
+  }
+
+  .hs-section h2,
+  .hs-list-bar h2 {
+    font-size: var(--text-section);
+    line-height: 1.04;
+    margin: 0;
+  }
+
+  .hs-page-title {
+    font-size: var(--text-display-s);
+    line-height: 1.02;
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .lead {
+    color: var(--color-ink-2);
+    font-size: var(--text-lead);
+    line-height: 1.45;
+    margin: 0;
+    max-width: 52ch;
+  }
+
+  .hs-keys-page .lead {
+    margin-bottom: var(--space-2xs);
+  }
+
+  .hs-kb-meta {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-md);
+    margin: 0 0 var(--space-md);
+  }
+
+  .hs-kb-legend {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin: 0;
+  }
+
+  .hs-kb-picker {
+    align-items: center;
+    color: var(--color-muted);
+    display: inline-flex;
+    flex: none;
+    font-size: var(--text-sm);
+    gap: var(--space-xs);
+  }
+
+  .hs-select {
+    background: var(--color-paper-2);
+    border: var(--rule-hair) solid var(--color-rule-2);
+    border-radius: var(--radius-input);
+    color: var(--color-ink);
+    font: 500 var(--text-sm)/1.2 var(--font-body);
+    height: 30px;
+    max-width: 100%;
+    padding: 0 var(--space-xs);
+  }
+
+  .hs-select:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  .hs-keyboard {
+    display: grid;
+    gap: var(--space-sm);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hs-keyboard__board {
+    background: var(--color-paper-3);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    overflow-x: auto;
+    padding: 8px 14px 10px;
+  }
+
+  .hs-kb-grid {
+    display: grid;
+    gap: 4px;
+    height: 240px;
+    grid-template-columns: repeat(var(--kb-cols, 88), minmax(0, 1fr));
+    margin-inline: auto;
+    max-width: var(--kb-max, none);
+    min-width: var(--kb-min, 1000px);
+    width: 100%;
+  }
+
+  .hs-kb-grid--apple,
+  .hs-kb-grid--yunzii {
+    grid-template-rows: 30px repeat(5, minmax(0, 1fr));
+  }
+
+  .hs-kb-grid--dierya {
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    --kb-cols: 60;
+    --kb-max: 880px;
+    --kb-min: 720px;
+  }
+
+  .hs-kb-grid--yunzii {
+    --kb-cols: 64;
+    --kb-max: 940px;
+    --kb-min: 760px;
+  }
+
+  .hs-cap {
+    align-items: center;
+    appearance: none;
+    background: var(--color-key-face);
+    border: var(--rule-hair) solid var(--color-rule-2);
+    border-radius: var(--radius-input);
+    box-shadow: 0 3px 0 0 var(--color-key-edge);
+    color: var(--color-muted);
+    cursor: pointer;
+    display: flex;
+    font: 500 0.85rem/1.05 var(--font-display);
+    height: 100%;
+    justify-content: center;
+    min-width: 0;
+    overflow: hidden;
+    padding: 3px;
+    position: relative;
+    transition: transform var(--dur-micro) var(--ease-out),
+                box-shadow var(--dur-micro) var(--ease-out),
+                background-color var(--dur-micro) var(--ease-out);
+  }
+
+  .hs-cap__legend {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+    line-height: 1;
+    max-width: 100%;
+    min-width: 0;
+    pointer-events: none;
+    text-align: center;
+  }
+
+  .hs-cap__top {
+    font-size: 0.6rem;
+    line-height: 1;
+    opacity: 0.85;
+  }
+
+  .hs-cap__top--mod {
+    font-size: 0.8rem;
+  }
+
+  .hs-cap__main {
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+
+  .hs-cap__main--word {
+    font-family: var(--font-body);
+    font-size: 0.55rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .hs-cap__sub {
+    bottom: 4px;
+    font-size: 0.5rem;
+    line-height: 1;
+    opacity: 0.8;
+    pointer-events: none;
+    position: absolute;
+    right: 5px;
+  }
+
+  .hs-cap--fn .hs-cap__main {
+    font-size: 0.62rem;
+  }
+
+  .hs-cap svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .hs-cap:hover {
+    color: var(--color-ink);
+    transform: translateY(-1px);
+  }
+
+  .hs-cap:active {
+    box-shadow: 0 0 0 0 var(--color-key-edge);
+    transform: translateY(3px);
+  }
+
+  .hs-cap.is-on {
+    background: var(--color-accent-wash);
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  .hs-cap--mod.is-on {
+    background: var(--color-accent);
+    border-color: var(--color-accent-edge);
+    box-shadow: 0 1px 0 0 var(--color-accent-edge);
+    color: var(--color-accent-ink);
+    transform: translateY(2px);
+  }
+
+  .hs-keyboard__readout {
+    display: flex;
+    flex-direction: column;
+    height: 128px;
+    min-height: 0;
+  }
+
+  #readout-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .hs-keyboard__held {
+    color: var(--color-muted);
+    flex: none;
+    line-height: 1.35;
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .hs-keyboard__held strong {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .hs-keyboard__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hs-keyboard__list li {
+    align-items: center;
+    border-top: var(--rule-hair) solid var(--color-rule);
+    color: var(--color-muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-md);
+    gap: var(--space-2xs) var(--space-sm);
+    line-height: 1.35;
+    padding-block: var(--space-2xs);
+  }
+
+  .hs-keyboard__empty {
+    color: var(--color-muted);
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .hs-keyboard__note {
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+
+  .hs-keys-page__bar {
+    align-items: end;
+    display: grid;
+    gap: var(--space-lg);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  }
+
+  .hs-input {
+    background: var(--color-paper-2);
+    border: var(--rule-hair) solid var(--color-muted);
+    border-radius: var(--radius-input);
+    color: var(--color-ink);
+    font: 400 var(--text-md)/1 var(--font-body);
+    height: 44px;
+    padding: 0 var(--space-md);
+    width: 100%;
+  }
+
+  .hs-input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .hs-input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -1px;
+  }
+
+  .hs-keys-page__count {
+    color: var(--color-muted);
+    font-feature-settings: "tnum";
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    margin: var(--space-xs) 0 var(--space-md);
+  }
+
+  .hs-standard-note {
+    color: var(--color-muted);
+    font-size: var(--text-md);
+    margin: var(--space-md) 0 0;
+    max-width: 72ch;
+  }
+
+  .hs-standard-note code {
+    color: var(--color-ink-2);
+    font: 400 var(--text-sm)/1 var(--font-outlier);
+  }
+
+  .hs-table {
+    border-collapse: collapse;
+    display: table;
+    margin: 0 0 var(--space-xl);
+    width: 100%;
+  }
+
+  .hs-table caption {
+    color: var(--color-ink);
+    font: 500 var(--text-title)/1.2 var(--font-display);
+    letter-spacing: -.015em;
+    padding-bottom: var(--space-xs);
+    text-align: left;
+  }
+
+  .hs-table th {
+    background: none;
+    border: 0;
+    border-bottom: var(--rule-hair) solid var(--color-rule-2);
+    color: var(--color-muted);
+    font: 500 var(--text-sm)/1.3 var(--font-display);
+    padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .hs-table td {
+    border: 0;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+    vertical-align: top;
+  }
+
+  .hs-table tr {
+    background: none;
+    border: 0;
+  }
+
+  .hs-table td:first-child {
+    width: 34%;
+  }
+
+  .hs-combo {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .hs-more {
+    color: var(--color-ink);
+    font-weight: 500;
+    margin: var(--space-lg) 0 0;
+  }
+
+  .hs-more a {
+    color: var(--color-ink);
+    text-decoration-color: var(--color-rule-2);
+  }
+
+  .hs-more code {
+    font: 500 var(--text-sm)/1 var(--font-outlier);
+    color: var(--color-ink-2);
+  }
+
+  .hs-footer {
+    border-top: var(--rule-hair) solid var(--color-rule);
+    color: var(--color-ink);
+    padding-block: var(--space-lg) var(--space-xl);
+  }
+
+  .hs-footer__legal {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin: 0;
+  }
+
+  @media (max-width: 60rem) {
+    .hs-keys-page__bar {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-xl);
+    }
+
+    .hs-table,
+    .hs-table tbody,
+    .hs-table tr,
+    .hs-table td {
+      display: block;
+    }
+
+    .hs-table thead {
+      display: none;
+    }
+
+    .hs-table td {
+      border: 0;
+      padding: var(--space-2xs) 0;
+    }
+
+    .hs-table td:first-child {
+      width: auto;
+    }
+
+    .hs-table tr {
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+      padding-block: var(--space-sm);
+    }
+  }
+
+  @media (max-height: 820px) {
+    .hs-keys-page .hs-section--top {
+      padding-top: var(--space-sm);
+    }
+
+    .hs-page-title {
+      font-size: clamp(1.75rem, 2.4vw + 1rem, 2.5rem);
+      margin-bottom: var(--space-3xs);
+    }
+
+    .hs-keys-page .lead {
+      font-size: var(--text-md);
+      line-height: 1.3;
+      margin-bottom: var(--space-3xs);
+    }
+
+    .hs-kb-meta {
+      gap: var(--space-3xs) var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    .hs-kb-legend {
+      font-size: var(--text-xs);
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .hs-kb-picker {
+      font-size: var(--text-xs);
+    }
+
+    .hs-select {
+      font-size: var(--text-xs);
+      height: 26px;
+    }
+
+    .hs-keyboard {
+      gap: var(--space-xs);
+    }
+
+    .hs-keyboard__board {
+      padding: 6px 12px 8px;
+    }
+
+    .hs-kb-grid {
+      gap: 3px;
+      height: 223px;
+    }
+
+    .hs-kb-grid--apple,
+    .hs-kb-grid--yunzii {
+      grid-template-rows: 28px repeat(5, minmax(0, 1fr));
+    }
+
+    .hs-kb-grid--dierya {
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+    }
+
+    .hs-keyboard__readout {
+      height: 104px;
+    }
+
+    .hs-keyboard__held {
+      font-size: var(--text-md);
+      line-height: 1.3;
+      margin-bottom: var(--space-2xs);
+    }
+
+    .hs-keyboard__list li {
+      font-size: var(--text-sm);
+      padding-block: var(--space-3xs);
+    }
+
+    .hs-list-bar {
+      padding-block: var(--space-xs);
+    }
+
+    .hs-list-bar h2 {
+      font-size: var(--text-title);
+    }
+
+    .hs-list-bar .hs-keys-page__count {
+      line-height: 1.2;
+      margin: var(--space-3xs) 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hs-cap,
+    .hs-cap:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>
+</head>
+<body class="hs-keys-page">
+<nav class="navbar" aria-label="Main">
+  <div class="navbar__inner container">
+    <a class="hs-brand" href="#">
+      <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="hs-brand__mark">
+        <rect x="10" y="10" width="13" height="44" rx="4" fill="var(--color-ink)"></rect>
+        <rect x="27" y="27" width="10" height="10" rx="3" fill="var(--color-accent)"></rect>
+        <rect x="41" y="10" width="13" height="20" rx="4" fill="var(--color-accent)"></rect>
+        <rect x="41" y="34" width="13" height="20" rx="4" fill="var(--color-accent-wash)"></rect>
+      </svg>
+      <b class="navbar__title">hyprland</b>
+    </a>
+    <a class="navbar__link navbar__link--active" href="#tables">Keys</a>
+    <a class="navbar__link" href="#standard-head">Standard</a>
+    <a class="navbar__link" href="file:///home/mobe/.config/hypr/hyprland.lua">hyprland.lua</a>
+  </div>
+</nav>
+
+<header class="hs-section hs-section--top">
+    <div class="container">
+      <h1 class="hs-page-title">Keybindings</h1>
+      <p class="lead">Hold a modifier, then point at a key.</p>
+      <div class="hs-kb-meta">
+        <label class="hs-kb-picker" for="keyboard-select">
+          <span>Keyboard</span>
+          <select id="keyboard-select" class="hs-select" aria-label="Keyboard model">
+            <option value="apple">Apple — Magic Keyboard (German)</option>
+            <option value="dierya">Dierya — DK61SE</option>
+            <option value="yunzii">YUNZII — RT80</option>
+          </select>
+        </label>
+        <p class="hs-kb-legend" id="kb-legend">German layout. SUPER is ⌘ Command, ALT is ⌥ Option, CTRL is ⌃ Control.</p>
+      </div>
+      <div class="hs-keyboard">
+        <div class="hs-keyboard__board" id="keyboard" role="group"
+             aria-label="Apple Magic Keyboard with Numeric Keypad. Click a modifier to hold it, then pick a key."></div>
+        <div class="hs-keyboard__readout" role="status" aria-live="polite">
+          <p class="hs-keyboard__held" id="held"></p>
+          <div id="readout-body"></div>
+        </div>
+      </div>
+    </div>
+</header>
+
+<div class="hs-list-bar">
+  <div class="container">
+    <div class="hs-keys-page__bar">
+      <h2 id="list-head">All bindings</h2>
+      <input type="search" autocomplete="off" class="hs-input" id="filter"
+             placeholder="Filter, for example screenshot or SHIFT"
+             aria-label="Filter bindings" name="binding-filter">
+    </div>
+    <p class="hs-keys-page__count" id="count" role="status"></p>
+  </div>
+</div>
+
+<div class="hs-scroll">
+  <main>
+  <section class="hs-section" aria-labelledby="list-head">
+    <div class="container">
+      <div id="tables"></div>
+      <p class="hs-more">Source: <code>~/.config/hypr/hyprland.lua</code></p>
+    </div>
+  </section>
+
+  <section class="hs-section" aria-labelledby="standard-head">
+    <div class="container">
+      <h2 id="standard-head">Standard Hyprland keybindings</h2>
+      <p class="hs-standard-note">Default example keybindings from Hyprland 0.57.2 (<code>/usr/share/hypr/hyprland.lua</code>, mainMod = SUPER). These are a reference and are not active in your config.</p>
+      <p class="hs-keys-page__count" id="standard-count" role="status"></p>
+      <div id="standard-tables"></div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="hs-footer">
+  <div class="container">
+    <p class="hs-footer__legal">Local keybinding page for the Apple Magic Keyboard (German layout) and the Hyprland Lua configuration.</p>
+  </div>
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MOD_ORDER = ["SUPER", "CTRL", "ALT", "SHIFT"];
+  var MOD_NAMES = { SUPER: "Super", CTRL: "Ctrl", ALT: "Alt", SHIFT: "Shift" };
+  var MOD_SEARCH = {
+    SUPER: "super command cmd ⌘",
+    CTRL: "ctrl control ⌃",
+    ALT: "alt option ⌥",
+    SHIFT: "shift ⇧"
+  };
+  var MOD_ARIA = {
+    SUPER: "Hold Command (Super)",
+    CTRL: "Hold Control (Ctrl)",
+    ALT: "Hold Option (Alt)",
+    SHIFT: "Hold Shift"
+  };
+  var KEYBOARDS = {
+    apple: {
+      name: "Apple Magic Keyboard (German)",
+      legend: "German layout. SUPER is ⌘ Command, ALT is ⌥ Option, CTRL is ⌃ Control.",
+      aria: "Apple Magic Keyboard with Numeric Keypad. Click a modifier to hold it, then pick a key."
+    },
+    dierya: {
+      name: "Dierya DK61SE",
+      legend: "US 60% layout. SUPER is Win, ALT is Alt, CTRL is Ctrl. Fn media keys.",
+      aria: "Dierya DK61SE 60% keyboard. Click a modifier to hold it, then pick a key."
+    },
+    yunzii: {
+      name: "YUNZII RT80",
+      legend: "US 75% layout. SUPER is Win, ALT is Alt, CTRL is Ctrl.",
+      aria: "YUNZII RT80 75% keyboard. Click a modifier to hold it, then pick a key."
+    }
+  };
+
+  // Each binding:
+  //   mods  = modifier keys required (SUPER, CTRL, ALT, SHIFT)
+  //   keys  = labels shown in the Keys column
+  //   caps  = keyboard caps that trigger the binding (cap ids below)
+  //   desc  = what the binding does
+  //   alias = extra words for the filter
+  var BINDINGS = [
+    // Applications
+    { category: "Applications", mods: ["SUPER"], keys: ["SUPER", "Enter"], caps: ["enter"],
+      desc: "Open the terminal (Ghostty with tmux)", alias: "return launch" },
+    { category: "Applications", mods: ["ALT"], keys: ["ALT", "E"], caps: ["e"],
+      desc: "Open the file manager (Thunar)", alias: "explorer folder" },
+    { category: "Applications", mods: ["SUPER", "ALT"], keys: ["SUPER", "ALT", "SPACE"], caps: ["space"],
+      desc: "Open the application launcher (wofi)", alias: "menu run" },
+
+    // Window management
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "W"], caps: ["w"],
+      desc: "Close the active window", alias: "kill quit" },
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "F"], caps: ["f"],
+      desc: "Maximize the active window (toggle)", alias: "fullscreen" },
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "J"], caps: ["j"],
+      desc: "Swap the active window with the master window", alias: "master layout" },
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "↑"], caps: ["up"],
+      desc: "Move focus up", alias: "focus arrow" },
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "↓"], caps: ["down"],
+      desc: "Move focus down", alias: "focus arrow" },
+    { category: "Window management", mods: ["SUPER", "CTRL"], keys: ["SUPER", "CTRL", "← / → / ↑ / ↓"],
+      caps: ["left", "right", "up", "down"],
+      desc: "Swap the window with its neighbour in that direction", alias: "swap arrow move" },
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "LMB drag"], caps: [],
+      desc: "Move a window", alias: "mouse left button" },
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "RMB drag"], caps: [],
+      desc: "Resize a window", alias: "mouse right button" },
+    { category: "Window management", mods: ["SUPER", "CTRL"], keys: ["SUPER", "CTRL", "V"], caps: ["v"],
+      desc: "Maximize the active tiled window vertically in its column (toggle)", alias: "extend vertical" },
+
+    // Workspaces
+    { category: "Workspaces", mods: ["SUPER"], keys: ["SUPER", "1 / 2"], caps: ["1", "2"],
+      desc: "Switch to workspace 1 or 2", alias: "workspace" },
+    { category: "Workspaces", mods: ["SUPER", "SHIFT"], keys: ["SUPER", "SHIFT", "1 / 2"], caps: ["1", "2"],
+      desc: "Move the active window to workspace 1 or 2", alias: "workspace send" },
+
+    // Pickers
+    { category: "Pickers", mods: ["SUPER"], keys: ["SUPER", ";"], caps: ["semicolon"],
+      capsByModel: { apple: ["oe"] },
+      desc: "Pick a Helium tab", alias: "semicolon browser ö" },
+    { category: "Pickers", mods: ["SUPER"], keys: ["SUPER", "'"], caps: ["apostrophe"],
+      capsByModel: { apple: ["ae"] },
+      desc: "Pick a Hyprland window", alias: "apostrophe window ä" },
+    { category: "Pickers", mods: ["SUPER"], keys: ["SUPER", "\\"], caps: ["backslash"],
+      capsByModel: { apple: ["hash", "ltgt"] },
+      desc: "Pick an application", alias: "backslash app hash less than" },
+
+    // Editing and clipboard
+    { category: "Editing and clipboard", mods: ["SUPER"], keys: ["SUPER", "C"], caps: ["c"],
+      desc: "Copy: send Ctrl+C to the active window", alias: "copy" },
+    { category: "Editing and clipboard", mods: ["SUPER"], keys: ["SUPER", "V"], caps: ["v"],
+      desc: "Paste: send Ctrl+V to the active window", alias: "paste" },
+    { category: "Editing and clipboard", mods: ["SUPER", "SHIFT"], keys: ["SUPER", "SHIFT", "V"], caps: ["v"],
+      desc: "Open the clipboard history picker", alias: "clipboard history paste" },
+
+    // Screenshots
+    { category: "Screenshots", mods: [], keys: ["Print"], caps: [],
+      desc: "Take a screenshot and copy it to the clipboard", alias: "grim screenshot copy" },
+    { category: "Screenshots", mods: [], keys: ["Right Shift × 2"], caps: [],
+      desc: "Double-tap Right Shift within 400 ms to select an area and copy the screenshot to the clipboard",
+      alias: "screenshot area select shift double tap" },
+    { category: "Screenshots", mods: ["SUPER", "SHIFT"], keys: ["SUPER", "SHIFT", "A"], caps: ["a"],
+      desc: "Open the clipboard image in Satty for annotation", alias: "screenshot annotate satty image" },
+
+    // System
+    { category: "System", mods: ["SUPER", "CTRL", "ALT"], keys: ["SUPER", "CTRL", "ALT", "M"], caps: ["m"],
+      desc: "Save the session and exit Hyprland", alias: "logout quit shutdown rekindle" },
+    { category: "System", mods: ["ALT"], keys: ["ALT", "L"], caps: ["l"],
+      desc: "Lock the screen (hyprlock)", alias: "lock" },
+    { category: "System", mods: [], keys: ["Left Super × 2"], caps: [],
+      desc: "Double-tap left Super to send Ctrl+S", alias: "double tap super save" },
+
+    // Media and brightness
+    { category: "Media and brightness", mods: [], keys: ["Volume Up / Down"], caps: ["f11", "f12"],
+      capsByModel: { dierya: ["h", "g"] },
+      desc: "Change the output volume by 5%", alias: "xf86 audio wpctl volume f11 f12" },
+    { category: "Media and brightness", mods: [], keys: ["Mute"], caps: ["f10"],
+      capsByModel: { dierya: ["backspace"] },
+      desc: "Toggle output mute", alias: "xf86 audio wpctl mute f10" },
+    { category: "Media and brightness", mods: [], keys: ["Mic Mute"], caps: [],
+      desc: "Toggle microphone mute (no Mic Mute key on this keyboard)", alias: "xf86 audio source microphone" },
+    { category: "Media and brightness", mods: [], keys: ["Play / Pause"], caps: ["f8"],
+      capsByModel: { dierya: ["d"] },
+      desc: "Play or pause the current track", alias: "xf86 audio playerctl media f8" },
+    { category: "Media and brightness", mods: [], keys: ["Next / Prev"], caps: ["f7", "f9"],
+      capsByModel: { dierya: ["a", "s"] },
+      desc: "Next or previous track", alias: "xf86 audio playerctl media f7 f9" },
+    { category: "Media and brightness", mods: [], keys: ["Brightness Up / Down"], caps: ["f1", "f2"],
+      capsByModel: { dierya: [] },
+      desc: "Change the screen brightness by 5%", alias: "xf86 mon brightnessctl f1 f2" }
+  ];
+
+  // Default example keybindings from Hyprland 0.57.2
+  // (/usr/share/hypr/hyprland.lua, mainMod = SUPER). Reference only.
+  var STANDARD_BINDINGS = [
+    { category: "Applications", mods: ["SUPER"], keys: ["SUPER", "Q"],
+      desc: "Open the terminal" },
+    { category: "Applications", mods: ["SUPER"], keys: ["SUPER", "E"],
+      desc: "Open the file manager" },
+    { category: "Applications", mods: ["SUPER"], keys: ["SUPER", "R"],
+      desc: "Open the application launcher" },
+
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "C"],
+      desc: "Close the active window" },
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "V"],
+      desc: "Toggle floating" },
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "P"],
+      desc: "Toggle pseudo tiling (dwindle)" },
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "J"],
+      desc: "Toggle the split direction (dwindle)" },
+    { category: "Window management", mods: ["SUPER"], keys: ["SUPER", "← / → / ↑ / ↓"],
+      desc: "Move focus in that direction" },
+
+    { category: "Workspaces", mods: ["SUPER"], keys: ["SUPER", "[1-9, 0]"],
+      desc: "Switch to workspace 1-10" },
+    { category: "Workspaces", mods: ["SUPER", "SHIFT"], keys: ["SUPER", "SHIFT", "[1-9, 0]"],
+      desc: "Move the active window to workspace 1-10" },
+    { category: "Workspaces", mods: ["SUPER"], keys: ["SUPER", "S"],
+      desc: "Toggle the special scratchpad workspace (magic)" },
+    { category: "Workspaces", mods: ["SUPER", "SHIFT"], keys: ["SUPER", "SHIFT", "S"],
+      desc: "Move the active window to the special scratchpad workspace (magic)" },
+    { category: "Workspaces", mods: ["SUPER"], keys: ["SUPER", "Scroll Down / Up"],
+      desc: "Switch to the next or previous existing workspace" },
+
+    { category: "Mouse", mods: ["SUPER"], keys: ["SUPER", "LMB drag"],
+      desc: "Move a window" },
+    { category: "Mouse", mods: ["SUPER"], keys: ["SUPER", "RMB drag"],
+      desc: "Resize a window" },
+
+    { category: "System", mods: ["SUPER"], keys: ["SUPER", "M"],
+      desc: "Exit Hyprland" },
+
+    { category: "Media and brightness", mods: [], keys: ["Volume Up / Down"],
+      desc: "Change the output volume by 5%" },
+    { category: "Media and brightness", mods: [], keys: ["Mute"],
+      desc: "Toggle output mute" },
+    { category: "Media and brightness", mods: [], keys: ["Mic Mute"],
+      desc: "Toggle microphone mute" },
+    { category: "Media and brightness", mods: [], keys: ["Play / Pause"],
+      desc: "Play or pause the current track" },
+    { category: "Media and brightness", mods: [], keys: ["Next / Prev"],
+      desc: "Next or previous track" },
+    { category: "Media and brightness", mods: [], keys: ["Brightness Up / Down"],
+      desc: "Change the screen brightness by 5%" }
+  ];
+
+  // Full-size Apple Magic Keyboard with Numeric Keypad (German ISO).
+  // The grid has 88 columns of 0.25u each: main block 1-58, spacer 59,
+  // navigation cluster 60-71, spacer 72, numeric keypad 73-88.
+  // Rows: 1 function, 2 numbers, 3 Q row, 4 home row, 5 bottom letters, 6 modifiers.
+  var KEYS = [
+    // Function row
+    { id: "esc", r: 1, c: 1, w: 6, label: "esc", aria: "Esc" },
+    { id: "f1", r: 1, c: 7, w: 4, label: "F1", aria: "F1, decrease brightness" },
+    { id: "f2", r: 1, c: 11, w: 4, label: "F2", aria: "F2, increase brightness" },
+    { id: "f3", r: 1, c: 15, w: 4, label: "F3", aria: "F3, Mission Control" },
+    { id: "f4", r: 1, c: 19, w: 4, label: "F4", aria: "F4, Spotlight" },
+    { id: "f5", r: 1, c: 23, w: 4, label: "F5", aria: "F5, Dictation" },
+    { id: "f6", r: 1, c: 27, w: 4, label: "F6", aria: "F6, Do Not Disturb" },
+    { id: "f7", r: 1, c: 31, w: 4, label: "F7", aria: "F7, rewind" },
+    { id: "f8", r: 1, c: 35, w: 4, label: "F8", aria: "F8, play or pause" },
+    { id: "f9", r: 1, c: 39, w: 4, label: "F9", aria: "F9, fast forward" },
+    { id: "f10", r: 1, c: 43, w: 4, label: "F10", aria: "F10, mute" },
+    { id: "f11", r: 1, c: 47, w: 4, label: "F11", aria: "F11, volume down" },
+    { id: "f12", r: 1, c: 51, w: 4, label: "F12", aria: "F12, volume up" },
+    { id: "eject", r: 1, c: 55, w: 4, icon: "eject", aria: "Eject" },
+    { id: "f13", r: 1, c: 60, w: 4, label: "F13", aria: "F13" },
+    { id: "f14", r: 1, c: 64, w: 4, label: "F14", aria: "F14" },
+    { id: "f15", r: 1, c: 68, w: 4, label: "F15", aria: "F15" },
+    { id: "f16", r: 1, c: 73, w: 4, label: "F16", aria: "F16" },
+    { id: "f17", r: 1, c: 77, w: 4, label: "F17", aria: "F17" },
+    { id: "f18", r: 1, c: 81, w: 4, label: "F18", aria: "F18" },
+    { id: "f19", r: 1, c: 85, w: 4, label: "F19", aria: "F19" },
+
+    // Number row
+    { id: "grave", r: 2, c: 1, w: 4, top: "°", label: "^", aria: "Degree, caret" },
+    { id: "1", r: 2, c: 5, w: 4, top: "!", label: "1" },
+    { id: "2", r: 2, c: 9, w: 4, top: '"', label: "2" },
+    { id: "3", r: 2, c: 13, w: 4, top: "§", label: "3" },
+    { id: "4", r: 2, c: 17, w: 4, top: "$", label: "4" },
+    { id: "5", r: 2, c: 21, w: 4, top: "%", label: "5" },
+    { id: "6", r: 2, c: 25, w: 4, top: "&", label: "6" },
+    { id: "7", r: 2, c: 29, w: 4, top: "/", label: "7" },
+    { id: "8", r: 2, c: 33, w: 4, top: "(", label: "8" },
+    { id: "9", r: 2, c: 37, w: 4, top: ")", label: "9" },
+    { id: "0", r: 2, c: 41, w: 4, top: "=", label: "0" },
+    { id: "sharp-s", r: 2, c: 45, w: 4, top: "?", label: "ß", aria: "Question mark, sharp s" },
+    { id: "acute", r: 2, c: 49, w: 4, top: "`", label: "´", aria: "Grave, acute" },
+    { id: "backspace", r: 2, c: 53, w: 6, top: "⌫", aria: "Backspace" },
+    { id: "fn", r: 2, c: 60, w: 4, label: "fn", aria: "Fn" },
+    { id: "pageup", r: 2, c: 64, w: 4, top: "⇞", aria: "Page Up" },
+    { id: "home", r: 2, c: 68, w: 4, top: "↑", aria: "Home" },
+    { id: "np-clear", r: 2, c: 73, w: 4, top: "⌧", aria: "Clear" },
+    { id: "np-eq", r: 2, c: 77, w: 4, label: "=", aria: "Equals" },
+    { id: "np-slash", r: 2, c: 81, w: 4, label: "/", aria: "Divide" },
+    { id: "np-star", r: 2, c: 85, w: 4, label: "*", aria: "Multiply" },
+
+    // Q row (QWERTZ)
+    { id: "tab", r: 3, c: 1, w: 6, top: "⇥", aria: "Tab" },
+    { id: "q", r: 3, c: 7, w: 4, label: "Q" },
+    { id: "w", r: 3, c: 11, w: 4, label: "W" },
+    { id: "e", r: 3, c: 15, w: 4, label: "E", sub: "€" },
+    { id: "r", r: 3, c: 19, w: 4, label: "R" },
+    { id: "t", r: 3, c: 23, w: 4, label: "T" },
+    { id: "z", r: 3, c: 27, w: 4, label: "Z" },
+    { id: "u", r: 3, c: 31, w: 4, label: "U" },
+    { id: "i", r: 3, c: 35, w: 4, label: "I" },
+    { id: "o", r: 3, c: 39, w: 4, label: "O" },
+    { id: "p", r: 3, c: 43, w: 4, label: "P" },
+    { id: "ue", r: 3, c: 47, w: 4, label: "Ü" },
+    { id: "plus", r: 3, c: 51, w: 4, top: "*", label: "+", aria: "Asterisk, plus" },
+    { id: "enter", r: 3, c: 55, w: 4, rs: 2, top: "↵", aria: "Enter" },
+    { id: "del", r: 3, c: 60, w: 4, top: "⌦", aria: "Forward Delete" },
+    { id: "pagedown", r: 3, c: 64, w: 4, top: "⇟", aria: "Page Down" },
+    { id: "end", r: 3, c: 68, w: 4, top: "↓", aria: "End" },
+    { id: "np7", r: 3, c: 73, w: 4, label: "7" },
+    { id: "np8", r: 3, c: 77, w: 4, label: "8" },
+    { id: "np9", r: 3, c: 81, w: 4, label: "9" },
+    { id: "np-minus", r: 3, c: 85, w: 4, label: "−", aria: "Minus" },
+
+    // Home row
+    { id: "caps", r: 4, c: 1, w: 7, top: "⇪", aria: "Caps Lock" },
+    { id: "a", r: 4, c: 8, w: 4, label: "A" },
+    { id: "s", r: 4, c: 12, w: 4, label: "S" },
+    { id: "d", r: 4, c: 16, w: 4, label: "D" },
+    { id: "f", r: 4, c: 20, w: 4, label: "F" },
+    { id: "g", r: 4, c: 24, w: 4, label: "G" },
+    { id: "h", r: 4, c: 28, w: 4, label: "H" },
+    { id: "j", r: 4, c: 32, w: 4, label: "J" },
+    { id: "k", r: 4, c: 36, w: 4, label: "K" },
+    { id: "l", r: 4, c: 40, w: 4, label: "L", sub: "@" },
+    { id: "oe", r: 4, c: 44, w: 4, label: "Ö" },
+    { id: "ae", r: 4, c: 48, w: 4, label: "Ä" },
+    { id: "hash", r: 4, c: 52, w: 3, top: "'", label: "#", aria: "Apostrophe, hash" },
+    { id: "np4", r: 4, c: 73, w: 4, label: "4" },
+    { id: "np5", r: 4, c: 77, w: 4, label: "5" },
+    { id: "np6", r: 4, c: 81, w: 4, label: "6" },
+    { id: "np-plus", r: 4, c: 85, w: 4, label: "+", aria: "Plus" },
+
+    // Bottom letter row
+    { id: "shift", r: 5, c: 1, w: 5, top: "⇧", mod: "SHIFT" },
+    { id: "ltgt", r: 5, c: 6, w: 4, top: ">", label: "<", aria: "Greater than, less than" },
+    { id: "y", r: 5, c: 10, w: 4, label: "Y" },
+    { id: "x", r: 5, c: 14, w: 4, label: "X" },
+    { id: "c", r: 5, c: 18, w: 4, label: "C" },
+    { id: "v", r: 5, c: 22, w: 4, label: "V" },
+    { id: "b", r: 5, c: 26, w: 4, label: "B" },
+    { id: "n", r: 5, c: 30, w: 4, label: "N" },
+    { id: "m", r: 5, c: 34, w: 4, label: "M" },
+    { id: "comma", r: 5, c: 38, w: 4, top: ";", label: ",", aria: "Semicolon, comma" },
+    { id: "period", r: 5, c: 42, w: 4, top: ":", label: ".", aria: "Colon, period" },
+    { id: "minus", r: 5, c: 46, w: 4, top: "_", label: "-", aria: "Underscore, hyphen" },
+    { id: "shift-r", r: 5, c: 50, w: 9, top: "⇧", mod: "SHIFT" },
+    { id: "up", r: 5, c: 64, w: 4, label: "▲", aria: "Up arrow" },
+    { id: "np1", r: 5, c: 73, w: 4, label: "1" },
+    { id: "np2", r: 5, c: 77, w: 4, label: "2" },
+    { id: "np3", r: 5, c: 81, w: 4, label: "3" },
+    { id: "np-enter", r: 5, c: 85, w: 4, rs: 2, top: "⌅", aria: "Enter" },
+
+    // Modifier row
+    { id: "ctrl", r: 6, c: 1, w: 6, mod: "CTRL", top: "⌃", label: "control" },
+    { id: "alt", r: 6, c: 7, w: 5, mod: "ALT", top: "⌥", label: "option" },
+    { id: "super", r: 6, c: 12, w: 6, mod: "SUPER", top: "⌘", label: "command" },
+    { id: "space", r: 6, c: 18, w: 24, aria: "Space" },
+    { id: "super-r", r: 6, c: 42, w: 6, mod: "SUPER", top: "⌘", label: "command" },
+    { id: "alt-r", r: 6, c: 48, w: 5, mod: "ALT", top: "⌥", label: "option" },
+    { id: "ctrl-r", r: 6, c: 53, w: 6, mod: "CTRL", top: "⌃", label: "control" },
+    { id: "left", r: 6, c: 60, w: 4, label: "◀", aria: "Left arrow" },
+    { id: "down", r: 6, c: 64, w: 4, label: "▼", aria: "Down arrow" },
+    { id: "right", r: 6, c: 68, w: 4, label: "▶", aria: "Right arrow" },
+    { id: "np0", r: 6, c: 73, w: 8, label: "0" },
+    { id: "npcomma", r: 6, c: 81, w: 4, label: ",", aria: "Comma" }
+  ];
+
+  // Dierya DK61SE: 60% US layout, 61 keys, 15u wide (60 quarter-unit columns).
+  // Arrow legends follow ../dk61se-arrows-mac.xkb: / is Up,
+  // Right Alt is Left, Menu is Down, Right Ctrl is Right.
+  var DIERYA_KEYS = [
+    // Number row
+    { id: "esc", r: 1, c: 1, w: 4, label: "esc", aria: "Esc" },
+    { id: "1", r: 1, c: 5, w: 4, top: "!", label: "1" },
+    { id: "2", r: 1, c: 9, w: 4, top: "@", label: "2" },
+    { id: "3", r: 1, c: 13, w: 4, top: "#", label: "3" },
+    { id: "4", r: 1, c: 17, w: 4, top: "$", label: "4" },
+    { id: "5", r: 1, c: 21, w: 4, top: "%", label: "5" },
+    { id: "6", r: 1, c: 25, w: 4, top: "^", label: "6" },
+    { id: "7", r: 1, c: 29, w: 4, top: "&", label: "7" },
+    { id: "8", r: 1, c: 33, w: 4, top: "*", label: "8" },
+    { id: "9", r: 1, c: 37, w: 4, top: "(", label: "9" },
+    { id: "0", r: 1, c: 41, w: 4, top: ")", label: "0" },
+    { id: "minus", r: 1, c: 45, w: 4, top: "_", label: "-", aria: "Underscore, hyphen" },
+    { id: "equals", r: 1, c: 49, w: 4, top: "+", label: "=", aria: "Plus, equals" },
+    { id: "backspace", r: 1, c: 53, w: 8, top: "⌫", aria: "Backspace" },
+
+    // Q row
+    { id: "tab", r: 2, c: 1, w: 6, top: "⇥", aria: "Tab" },
+    { id: "q", r: 2, c: 7, w: 4, label: "Q" },
+    { id: "w", r: 2, c: 11, w: 4, label: "W" },
+    { id: "e", r: 2, c: 15, w: 4, label: "E" },
+    { id: "r", r: 2, c: 19, w: 4, label: "R" },
+    { id: "t", r: 2, c: 23, w: 4, label: "T" },
+    { id: "y", r: 2, c: 27, w: 4, label: "Y" },
+    { id: "u", r: 2, c: 31, w: 4, label: "U" },
+    { id: "i", r: 2, c: 35, w: 4, label: "I" },
+    { id: "o", r: 2, c: 39, w: 4, label: "O" },
+    { id: "p", r: 2, c: 43, w: 4, label: "P" },
+    { id: "lbracket", r: 2, c: 47, w: 4, top: "{", label: "[", aria: "Curly bracket, left bracket" },
+    { id: "rbracket", r: 2, c: 51, w: 4, top: "}", label: "]", aria: "Curly bracket, right bracket" },
+    { id: "backslash", r: 2, c: 55, w: 6, top: "|", label: "\\", aria: "Pipe, backslash" },
+
+    // Home row
+    { id: "caps", r: 3, c: 1, w: 7, top: "⇪", aria: "Caps Lock" },
+    { id: "a", r: 3, c: 8, w: 4, label: "A" },
+    { id: "s", r: 3, c: 12, w: 4, label: "S" },
+    { id: "d", r: 3, c: 16, w: 4, label: "D" },
+    { id: "f", r: 3, c: 20, w: 4, label: "F" },
+    { id: "g", r: 3, c: 24, w: 4, label: "G" },
+    { id: "h", r: 3, c: 28, w: 4, label: "H" },
+    { id: "j", r: 3, c: 32, w: 4, label: "J" },
+    { id: "k", r: 3, c: 36, w: 4, label: "K" },
+    { id: "l", r: 3, c: 40, w: 4, label: "L" },
+    { id: "semicolon", r: 3, c: 44, w: 4, top: ":", label: ";", aria: "Colon, semicolon" },
+    { id: "apostrophe", r: 3, c: 48, w: 4, top: '"', label: "'", aria: "Quote, apostrophe" },
+    { id: "enter", r: 3, c: 52, w: 9, top: "↵", aria: "Enter" },
+
+    // Bottom letter row
+    { id: "shift", r: 4, c: 1, w: 9, top: "⇧", mod: "SHIFT" },
+    { id: "z", r: 4, c: 10, w: 4, label: "Z" },
+    { id: "x", r: 4, c: 14, w: 4, label: "X" },
+    { id: "c", r: 4, c: 18, w: 4, label: "C" },
+    { id: "v", r: 4, c: 22, w: 4, label: "V" },
+    { id: "b", r: 4, c: 26, w: 4, label: "B" },
+    { id: "n", r: 4, c: 30, w: 4, label: "N" },
+    { id: "m", r: 4, c: 34, w: 4, label: "M" },
+    { id: "comma", r: 4, c: 38, w: 4, top: "<", label: ",", aria: "Less than, comma" },
+    { id: "period", r: 4, c: 42, w: 4, top: ">", label: ".", aria: "Greater than, period" },
+    { id: "up", r: 4, c: 46, w: 4, top: "↑", label: "/", aria: "Question mark, slash, Up arrow" },
+    { id: "shift-r", r: 4, c: 50, w: 11, top: "⇧", mod: "SHIFT" },
+
+    // Bottom modifier and Fn-arrow row
+    { id: "ctrl", r: 5, c: 1, w: 5, mod: "CTRL", top: "⌃", label: "ctrl" },
+    { id: "super", r: 5, c: 6, w: 5, mod: "SUPER", top: "⊞", label: "win" },
+    { id: "alt", r: 5, c: 11, w: 5, mod: "ALT", top: "⌥", label: "alt" },
+    { id: "space", r: 5, c: 16, w: 25, aria: "Space" },
+    { id: "left", r: 5, c: 41, w: 5, top: "←", label: "alt", aria: "Right Alt, Left arrow" },
+    { id: "down", r: 5, c: 46, w: 5, top: "↓", label: "menu", aria: "Menu, Down arrow" },
+    { id: "right", r: 5, c: 51, w: 5, top: "→", label: "ctrl", aria: "Right Ctrl, Right arrow" },
+    { id: "fn", r: 5, c: 56, w: 5, label: "fn", aria: "Fn" }
+  ];
+
+  // YUNZII RT80: 75% US layout, 82 keys, 16u wide (64 quarter-unit columns).
+  // Function row, extra navigation column, and arrow cluster.
+  var YUNZII_KEYS = [
+    // Function row
+    { id: "esc", r: 1, c: 1, w: 4, label: "esc", aria: "Esc" },
+    { id: "f1", r: 1, c: 9, w: 4, label: "F1", aria: "F1, brightness down" },
+    { id: "f2", r: 1, c: 13, w: 4, label: "F2", aria: "F2, brightness up" },
+    { id: "f3", r: 1, c: 17, w: 4, label: "F3", aria: "F3" },
+    { id: "f4", r: 1, c: 21, w: 4, label: "F4", aria: "F4" },
+    { id: "f5", r: 1, c: 27, w: 4, label: "F5", aria: "F5" },
+    { id: "f6", r: 1, c: 31, w: 4, label: "F6", aria: "F6" },
+    { id: "f7", r: 1, c: 35, w: 4, label: "F7", aria: "F7, previous track" },
+    { id: "f8", r: 1, c: 39, w: 4, label: "F8", aria: "F8, play or pause" },
+    { id: "f9", r: 1, c: 45, w: 4, label: "F9", aria: "F9, next track" },
+    { id: "f10", r: 1, c: 49, w: 4, label: "F10", aria: "F10, mute" },
+    { id: "f11", r: 1, c: 53, w: 4, label: "F11", aria: "F11, volume down" },
+    { id: "f12", r: 1, c: 57, w: 4, label: "F12", aria: "F12, volume up" },
+    { id: "delete", r: 1, c: 61, w: 4, label: "del", aria: "Delete" },
+
+    // Number row
+    { id: "grave", r: 2, c: 1, w: 4, top: "~", label: "`", aria: "Tilde, grave" },
+    { id: "1", r: 2, c: 5, w: 4, top: "!", label: "1" },
+    { id: "2", r: 2, c: 9, w: 4, top: "@", label: "2" },
+    { id: "3", r: 2, c: 13, w: 4, top: "#", label: "3" },
+    { id: "4", r: 2, c: 17, w: 4, top: "$", label: "4" },
+    { id: "5", r: 2, c: 21, w: 4, top: "%", label: "5" },
+    { id: "6", r: 2, c: 25, w: 4, top: "^", label: "6" },
+    { id: "7", r: 2, c: 29, w: 4, top: "&", label: "7" },
+    { id: "8", r: 2, c: 33, w: 4, top: "*", label: "8" },
+    { id: "9", r: 2, c: 37, w: 4, top: "(", label: "9" },
+    { id: "0", r: 2, c: 41, w: 4, top: ")", label: "0" },
+    { id: "minus", r: 2, c: 45, w: 4, top: "_", label: "-", aria: "Underscore, hyphen" },
+    { id: "equals", r: 2, c: 49, w: 4, top: "+", label: "=", aria: "Plus, equals" },
+    { id: "backspace", r: 2, c: 53, w: 8, top: "⌫", aria: "Backspace" },
+    { id: "home", r: 2, c: 61, w: 4, label: "home", aria: "Home" },
+
+    // Q row
+    { id: "tab", r: 3, c: 1, w: 6, top: "⇥", aria: "Tab" },
+    { id: "q", r: 3, c: 7, w: 4, label: "Q" },
+    { id: "w", r: 3, c: 11, w: 4, label: "W" },
+    { id: "e", r: 3, c: 15, w: 4, label: "E" },
+    { id: "r", r: 3, c: 19, w: 4, label: "R" },
+    { id: "t", r: 3, c: 23, w: 4, label: "T" },
+    { id: "y", r: 3, c: 27, w: 4, label: "Y" },
+    { id: "u", r: 3, c: 31, w: 4, label: "U" },
+    { id: "i", r: 3, c: 35, w: 4, label: "I" },
+    { id: "o", r: 3, c: 39, w: 4, label: "O" },
+    { id: "p", r: 3, c: 43, w: 4, label: "P" },
+    { id: "lbracket", r: 3, c: 47, w: 4, top: "{", label: "[", aria: "Curly bracket, left bracket" },
+    { id: "rbracket", r: 3, c: 51, w: 4, top: "}", label: "]", aria: "Curly bracket, right bracket" },
+    { id: "backslash", r: 3, c: 55, w: 6, top: "|", label: "\\", aria: "Pipe, backslash" },
+    { id: "pgup", r: 3, c: 61, w: 4, label: "pgup", aria: "Page Up" },
+
+    // Home row
+    { id: "caps", r: 4, c: 1, w: 7, top: "⇪", aria: "Caps Lock" },
+    { id: "a", r: 4, c: 8, w: 4, label: "A" },
+    { id: "s", r: 4, c: 12, w: 4, label: "S" },
+    { id: "d", r: 4, c: 16, w: 4, label: "D" },
+    { id: "f", r: 4, c: 20, w: 4, label: "F" },
+    { id: "g", r: 4, c: 24, w: 4, label: "G" },
+    { id: "h", r: 4, c: 28, w: 4, label: "H" },
+    { id: "j", r: 4, c: 32, w: 4, label: "J" },
+    { id: "k", r: 4, c: 36, w: 4, label: "K" },
+    { id: "l", r: 4, c: 40, w: 4, label: "L" },
+    { id: "semicolon", r: 4, c: 44, w: 4, top: ":", label: ";", aria: "Colon, semicolon" },
+    { id: "apostrophe", r: 4, c: 48, w: 4, top: '"', label: "'", aria: "Quote, apostrophe" },
+    { id: "enter", r: 4, c: 52, w: 9, top: "↵", aria: "Enter" },
+    { id: "pgdn", r: 4, c: 61, w: 4, label: "pgdn", aria: "Page Down" },
+
+    // Bottom letter row
+    { id: "shift", r: 5, c: 1, w: 9, top: "⇧", mod: "SHIFT" },
+    { id: "z", r: 5, c: 10, w: 4, label: "Z" },
+    { id: "x", r: 5, c: 14, w: 4, label: "X" },
+    { id: "c", r: 5, c: 18, w: 4, label: "C" },
+    { id: "v", r: 5, c: 22, w: 4, label: "V" },
+    { id: "b", r: 5, c: 26, w: 4, label: "B" },
+    { id: "n", r: 5, c: 30, w: 4, label: "N" },
+    { id: "m", r: 5, c: 34, w: 4, label: "M" },
+    { id: "comma", r: 5, c: 38, w: 4, top: "<", label: ",", aria: "Less than, comma" },
+    { id: "period", r: 5, c: 42, w: 4, top: ">", label: ".", aria: "Greater than, period" },
+    { id: "slash", r: 5, c: 46, w: 4, top: "?", label: "/", aria: "Question mark, slash" },
+    { id: "shift-r", r: 5, c: 50, w: 7, top: "⇧", mod: "SHIFT" },
+    { id: "up", r: 5, c: 57, w: 4, label: "▲", aria: "Up arrow" },
+    { id: "end", r: 5, c: 61, w: 4, label: "end", aria: "End" },
+
+    // Bottom modifier row
+    { id: "ctrl", r: 6, c: 1, w: 5, mod: "CTRL", top: "⌃", label: "ctrl" },
+    { id: "super", r: 6, c: 6, w: 5, mod: "SUPER", top: "⊞", label: "win" },
+    { id: "alt", r: 6, c: 11, w: 5, mod: "ALT", top: "⌥", label: "alt" },
+    { id: "space", r: 6, c: 16, w: 25, aria: "Space" },
+    { id: "alt-r", r: 6, c: 41, w: 4, mod: "ALT", top: "⌥", label: "alt" },
+    { id: "fn", r: 6, c: 45, w: 4, label: "fn", aria: "Fn" },
+    { id: "ctrl-r", r: 6, c: 49, w: 4, mod: "CTRL", top: "⌃", label: "ctrl" },
+    { id: "left", r: 6, c: 53, w: 4, label: "◀", aria: "Left arrow" },
+    { id: "down", r: 6, c: 57, w: 4, label: "▼", aria: "Down arrow" },
+    { id: "right", r: 6, c: 61, w: 4, label: "▶", aria: "Right arrow" }
+  ];
+
+  var LAYOUTS = {
+    apple: KEYS,
+    dierya: DIERYA_KEYS,
+    yunzii: YUNZII_KEYS
+  };
+
+  var activeModel = "apple";
+  var held = new Set();
+  var hoverKey = null;
+  var focusedKey = null;
+  var capEls = {};
+  var modEls = {};
+
+  function canon(mods) {
+    var list = Array.isArray(mods) ? mods : Array.from(mods);
+    return MOD_ORDER.filter(function (m) { return list.indexOf(m) !== -1; });
+  }
+
+  function includesMods(bindingMods, heldMods) {
+    var cb = canon(bindingMods), ch = canon(heldMods);
+    return ch.every(function (m) { return cb.indexOf(m) !== -1; });
+  }
+
+  function modLabel(mods) {
+    return canon(mods).map(function (m) { return MOD_NAMES[m] || m; }).join(" + ");
+  }
+
+  function matchesFor(mods) {
+    return BINDINGS.filter(function (b) { return includesMods(b.mods, mods); });
+  }
+
+  function keyMatches(keyId, mods) {
+    return matchesFor(mods).filter(function (b) {
+      var caps = (b.capsByModel && b.capsByModel[activeModel]) || b.caps;
+      return caps.indexOf(keyId) !== -1;
+    });
+  }
+
+  function comboEl(keys) {
+    var wrap = document.createElement("span");
+    wrap.className = "hs-combo";
+    keys.forEach(function (k) {
+      var kbd = document.createElement("kbd");
+      kbd.textContent = k;
+      wrap.appendChild(kbd);
+    });
+    return wrap;
+  }
+
+  function keyName(key) {
+    if (key.label) return key.label;
+    if (key.aria) return key.aria.split(",")[0];
+    return key.top || key.id;
+  }
+
+  function iconEl(name) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.2");
+    if (name === "eject") {
+      svg.setAttribute("width", "14");
+      svg.setAttribute("height", "14");
+      svg.innerHTML = '<path d="M8 3.2 12.2 8H3.8L8 3.2Z"></path><rect x="3.8" y="9.6" width="8.4" height="1.8" rx="0.9"></rect>';
+    }
+    return svg;
+  }
+
+  function buildKeyboard(layoutId) {
+    var layout = LAYOUTS[layoutId] || LAYOUTS.apple;
+    var board = document.getElementById("keyboard");
+    board.textContent = "";
+    capEls = {};
+    modEls = {};
+    hoverKey = null;
+    focusedKey = null;
+
+    var grid = document.createElement("div");
+    grid.className = "hs-kb-grid hs-kb-grid--" + (LAYOUTS[layoutId] ? layoutId : "apple");
+
+    layout.forEach(function (key) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hs-cap" +
+        (key.mod ? " hs-cap--mod" : "") +
+        (key.r === 1 ? " hs-cap--fn" : "");
+      btn.style.gridRow = key.rs ? key.r + " / span " + key.rs : String(key.r);
+      btn.style.gridColumn = key.c + " / span " + key.w;
+      btn.dataset.key = key.id;
+
+      var legend = document.createElement("span");
+      legend.className = "hs-cap__legend";
+
+      if (key.icon) legend.appendChild(iconEl(key.icon));
+
+      if (key.top && key.label) {
+        var top = document.createElement("span");
+        top.className = "hs-cap__top" + (key.mod ? " hs-cap__top--mod" : "");
+        top.textContent = key.top;
+        legend.appendChild(top);
+      }
+
+      var mainText = key.label || key.top || "";
+      if (mainText) {
+        var main = document.createElement("span");
+        main.className = "hs-cap__main" +
+          (key.mod && key.label ? " hs-cap__main--word" : "");
+        main.textContent = mainText;
+        legend.appendChild(main);
+      }
+
+      btn.appendChild(legend);
+
+      if (key.sub) {
+        var sub = document.createElement("span");
+        sub.className = "hs-cap__sub";
+        sub.textContent = key.sub;
+        btn.appendChild(sub);
+      }
+
+      if (key.mod) {
+        btn.setAttribute("aria-label", MOD_ARIA[key.mod]);
+        btn.setAttribute("aria-pressed", held.has(key.mod) ? "true" : "false");
+        if (held.has(key.mod)) btn.classList.add("is-on");
+        btn.addEventListener("click", function () {
+          if (held.has(key.mod)) held.delete(key.mod);
+          else held.add(key.mod);
+          updateKeyboard();
+          renderReadout();
+        });
+        if (!modEls[key.mod]) modEls[key.mod] = [];
+        modEls[key.mod].push(btn);
+      } else {
+        btn.setAttribute("aria-label", keyName(key));
+        btn.setAttribute("aria-pressed", "false");
+        if (key.aria) btn.title = key.aria;
+        btn.addEventListener("pointerenter", function () {
+          hoverKey = key;
+          renderReadout();
+        });
+        btn.addEventListener("pointerleave", function () {
+          if (hoverKey === key) hoverKey = null;
+          renderReadout();
+        });
+        btn.addEventListener("focus", function () {
+          focusedKey = key;
+          renderReadout();
+        });
+        btn.addEventListener("blur", function () {
+          if (focusedKey === key) focusedKey = null;
+          renderReadout();
+        });
+        capEls[key.id] = { el: btn, key: key, name: keyName(key) };
+      }
+      grid.appendChild(btn);
+    });
+    board.appendChild(grid);
+    updateKeyboard();
+  }
+
+  function updateKeyboard() {
+    MOD_ORDER.forEach(function (mod) {
+      var list = modEls[mod] || [];
+      var on = held.has(mod);
+      list.forEach(function (el) {
+        el.classList.toggle("is-on", on);
+        el.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    });
+
+    Object.keys(capEls).forEach(function (id) {
+      var entry = capEls[id];
+      var matches = keyMatches(id, held);
+      entry.el.classList.toggle("is-on", matches.length > 0);
+      var label = entry.name;
+      if (matches.length > 0) {
+        label += ", " + matches.map(function (b) { return b.desc; }).join("; ");
+      }
+      entry.el.setAttribute("aria-label", label);
+    });
+  }
+
+  function renderReadout() {
+    var heldEl = document.getElementById("held");
+    var body = document.getElementById("readout-body");
+
+    var mods = Array.from(held);
+
+    var keyCount = Object.keys(capEls).filter(function (id) {
+      return keyMatches(id, mods).length > 0;
+    }).length;
+
+    heldEl.textContent = "";
+    if (mods.length === 0) {
+      heldEl.textContent = "No modifier is held. All " + keyCount + " bound keys are shown.";
+    } else {
+      var label = modLabel(mods);
+      heldEl.appendChild(document.createTextNode("Holding "));
+      var strong = document.createElement("strong");
+      strong.textContent = label;
+      heldEl.appendChild(strong);
+      heldEl.appendChild(document.createTextNode(
+        ", " + keyCount + " " + (keyCount === 1 ? "key uses " : "keys use ") + label + "."
+      ));
+    }
+
+    body.textContent = "";
+    var active = hoverKey || focusedKey;
+
+    if (active) {
+      var matches = keyMatches(active.id, mods);
+      if (matches.length > 0) {
+        var list = document.createElement("ul");
+        list.className = "hs-keyboard__list";
+        matches.forEach(function (b) {
+          var li = document.createElement("li");
+          li.appendChild(comboEl(b.keys));
+          var span = document.createElement("span");
+          span.textContent = b.desc;
+          li.appendChild(span);
+          list.appendChild(li);
+        });
+        body.appendChild(list);
+        return;
+      }
+      var none = document.createElement("p");
+      none.className = "hs-keyboard__empty";
+      none.textContent = (mods.length ? modLabel(mods) + " + " : "") +
+        keyName(active) + " has no binding.";
+      body.appendChild(none);
+    } else {
+      var hint = document.createElement("p");
+      hint.className = "hs-keyboard__empty";
+      hint.textContent = "Point at a key, or focus the keyboard and press one.";
+      body.appendChild(hint);
+    }
+
+    var note = document.createElement("p");
+    note.className = "hs-keyboard__empty hs-keyboard__note";
+    note.textContent = "Print takes a screenshot, but this keyboard has no Print key. Double-tap right Shift selects an area. Double-tap left Super sends Ctrl+S. Mouse: SUPER + LMB drag moves a window, SUPER + RMB drag resizes it.";
+    body.appendChild(note);
+  }
+
+  var tableRows = [];
+
+  function buildTables(hostId, bindings, collectRows) {
+    var host = document.getElementById(hostId);
+    var categories = [];
+    var count = 0;
+    bindings.forEach(function (b) {
+      if (categories.indexOf(b.category) === -1) categories.push(b.category);
+    });
+
+    categories.forEach(function (category) {
+      var table = document.createElement("table");
+      table.className = "hs-table";
+
+      var caption = document.createElement("caption");
+      caption.textContent = category;
+      table.appendChild(caption);
+
+      var thead = document.createElement("thead");
+      var headRow = document.createElement("tr");
+      ["Keys", "What it does"].forEach(function (label) {
+        var th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = label;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      var tbody = document.createElement("tbody");
+      bindings.filter(function (b) { return b.category === category; }).forEach(function (b) {
+        var tr = document.createElement("tr");
+        var tdKeys = document.createElement("td");
+        tdKeys.appendChild(comboEl(b.keys));
+        var tdDesc = document.createElement("td");
+        tdDesc.textContent = b.desc;
+        tr.appendChild(tdKeys);
+        tr.appendChild(tdDesc);
+        tbody.appendChild(tr);
+        count += 1;
+
+        if (collectRows) {
+          var modWords = b.mods.map(function (m) { return MOD_SEARCH[m] || m; }).join(" ");
+          tableRows.push({
+            el: tr,
+            text: (b.keys.join(" ") + " " + b.keys.join("+") + " " + modWords + " " + b.desc + " " + (b.alias || "")).toLowerCase()
+          });
+        }
+      });
+      table.appendChild(tbody);
+      host.appendChild(table);
+    });
+
+    if (collectRows) {
+      tableRows.forEach(function (row) { row.table = row.el.closest("table"); });
+    }
+    return count;
+  }
+
+  function applyFilter() {
+    var input = document.getElementById("filter");
+    var query = input.value.trim().toLowerCase();
+    var visible = 0;
+
+    tableRows.forEach(function (row) {
+      var match = !query || row.text.indexOf(query) !== -1;
+      row.el.hidden = !match;
+      if (match) visible += 1;
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("#tables .hs-table"), function (table) {
+      var any = Array.prototype.some.call(table.querySelectorAll("tbody tr"), function (tr) {
+        return !tr.hidden;
+      });
+      table.hidden = !any;
+    });
+
+    var countEl = document.getElementById("count");
+    countEl.textContent = visible + " " + (visible === 1 ? "binding" : "bindings");
+
+    var oldEmpty = document.querySelector(".hs-empty-filter");
+    if (oldEmpty) oldEmpty.parentNode.removeChild(oldEmpty);
+    if (visible === 0) {
+      var p = document.createElement("p");
+      p.className = "hs-keyboard__empty hs-empty-filter";
+      p.textContent = "No bindings match the filter.";
+      document.getElementById("tables").appendChild(p);
+    }
+  }
+
+  function applyKeyboardModel(key) {
+    var model = KEYBOARDS[key] || KEYBOARDS.apple;
+    var value = KEYBOARDS[key] ? key : "apple";
+    var select = document.getElementById("keyboard-select");
+    var board = document.getElementById("keyboard");
+    var legend = document.getElementById("kb-legend");
+
+    activeModel = value;
+    select.value = value;
+    legend.textContent = model.legend;
+    board.setAttribute("aria-label", model.aria);
+    held.clear();
+    buildKeyboard(value);
+    renderReadout();
+  }
+
+  buildTables("tables", BINDINGS, true);
+  var standardCount = buildTables("standard-tables", STANDARD_BINDINGS, false);
+  document.getElementById("standard-count").textContent =
+    standardCount + " standard " + (standardCount === 1 ? "binding" : "bindings");
+  applyKeyboardModel("apple");
+  applyFilter();
+  document.getElementById("filter").addEventListener("input", applyFilter);
+  document.getElementById("keyboard-select").addEventListener("change", function () {
+    applyKeyboardModel(this.value);
+  });
+})();
+</script>
+</body>
+</html>

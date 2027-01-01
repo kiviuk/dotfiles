@@ -1,0 +1,40 @@
+   +------+------+------+------+------+------+------+------+------+------+------+------+------+-------------+
+   | Esc  |  1   |  2   |  3   |  4   |  5   |  6   |  7   |  8   |  9   |  0   |  -   |  =   |   Backspc   |
+   |  `~  |  F1  |  F2  |  F3  |  F4  |  F5  |  F6  |  F7  |  F8  |  F9  | F10  | F11  | F12  |     Mute    |
+   +----------+------+------+------+------+------+------+------+------+------+------+------+------+---------+
+   |   Tab    |  Q   |  W   |  E   |  R   |  T   |  Y   |  U   |  I   |  O   |  P   |  [   |  ]   |    \    |
+   |  Reset*  | Home |MyComp| Mail |Player| Calc |Search|PrtSc |ScrLk |Pause |      | Dim  |Bright|LightMode|
+   +-----------+------+------+------+------+------+------+------+------+------+------+------+---------------+
+   |  CapsLock |  A   |  S   |  D   |  F   |  G   |  H   |  J   |  K   |  L   |  ;   |  '   |     Enter     |
+   |           | Prev | Next | Play | Stop | Vol+ | Vol- | Ins  | Home | PgUp | Spd- | Spd+ |               |
+   +---------------+------+------+------+------+------+------+------+------+------+------+------------------+
+   |     Shift     |  Z   |  X   |  C   |  V   |  B   |  N   |  M   |  ,   |  .   |  /   |      Shift       |
+   |               | Mac  | Win  |      |      |      |      | Del  | End  | PgDn |  Up  |      Light       |
+   +--------+--------+-------+-------------------------------------------+--------+--------+-------+--------+
+   |  Ctl   |  Win   |  Alt  |                   Space                   |  RAlt  |  Menu  |  RCtl |   Fn   |
+   |        |  Lock  |       |                   FnLock                  |  Left  |  Down  | Right |        |
+   +--------+--------+-------+-------------------------------------------+--------+--------+-------+--------+
+
+ Legend
+ - Reset*: hold Fn+Tab until the light blinks. This resets the keyboard to factory defaults.
+ - Dim / Bright: Fn+[ and Fn+]. Decrease and increase the LED light brightness.
+ - LightMode: Fn+\ switches the LED lighting mode.
+ - Spd- / Spd+: Fn+; and Fn+'. Decrease and increase the speed of the LED lighting effect.
+ - Light: Fn+RShift turns the keyboard light on or off. Hold Fn+RShift for 3 s to toggle the hardware arrow layer.
+ - Play: Fn+D. This is Play/Pause.
+ - Mac / Win: Fn+Z and Fn+X select the Mac or Windows layout.
+ - Lock: Fn+Win locks the Win key. FnLock: Fn+Space locks the Fn key.
+ - Prev / Next: Fn+A / Fn+S. Stop: Fn+F. Vol+ / Vol-: Fn+G / Fn+H. Mute: Fn+Backspace.
+ - CapsLock, P, C, V, B, N, Enter, and LShift have no front legend.
+ - Fn+Esc = `, and Fn+Shift+Esc = ~.
+ - The Fn key is red on the white model. RAlt, Menu, RCtrl, and Fn are the four keys on the right of the bottom row.
+
+ Your current layout compared with the printed caps
+ - Printed caps: Caps Lock is Caps Lock, / is /, and the arrows are Fn-layer only.
+ - My xkb: Caps is `/~ (dk61se-arrows3.xkb:1594), / is Up (:1586), RAlt is Left (:1685),
+   Menu is Down (:1713), and RCtrl is Right (:1676). The firmware Fn layer above stays as
+   printed.
+
+ Sources
+ - Official Kemove manual PDF: https://www1.kemove.com/wp-content/uploads/2024/09/DK61SE-ENG.pdf
+ - White-model photo: https://github.com/doccaz/dk61se-keymap-editor

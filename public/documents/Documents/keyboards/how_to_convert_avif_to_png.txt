@@ -1,0 +1,1 @@
+ffmpeg -i "apple_keyboard_de.avif" -frames:v 1 -update 1 "apple_keyboard_de.png"
