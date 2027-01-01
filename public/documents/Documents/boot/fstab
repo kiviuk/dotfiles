@@ -1,0 +1,20 @@
+# Static information about the filesystems.
+# See fstab(5) for details.
+
+# <file system> <dir> <type> <options> <dump> <pass>
+# /dev/nvme0n1p3
+UUID=b5d0c8b2-c769-4ab6-ad81-1cdb86d308bf	/         	ext4      	rw,relatime	0 1
+
+# /dev/nvme0n1p1
+UUID=5E01-BACC      	/efi      	vfat      	rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro	0 0
+
+# /dev/nvme0n1p2
+UUID=fd6c5ace-33c0-4bc2-a2f5-1f5ce4543d87	none      	swap      	defaults  	0 0
+
+# pi-bind shared workspace mounts
+/home/mobe/.local				/srv/piagent/.local		 	none bind 0 0
+/home/mobe/dotfiles/bin/bin			/srv/piagent/bin			none bind 0 0
+/home/mobe/dotfiles/public/documents/Documents	/srv/piagent/Documents			none bind 0 0
+/home/mobe/dotfiles				/srv/piagent/dotfiles			none bind 0 0
+/home/mobe/Projects/helium-extensions		/srv/piagent/Projects/helium-extensions	none bind 0 0
+/home/piagent/.pi/agent				/srv/piagent/piagent-config		none bind 0 0
