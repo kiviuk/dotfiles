@@ -3,10 +3,11 @@ return function()
     local provider_env = {}
     if pi_command ~= "" then
         provider_env.PI_ACP_PI_COMMAND = pi_command
+        provider_env.PI_CODING_AGENT_DIR = "/srv/piagent/piagent-config"
     end
 
-    provider_env.PI_CODING_AGENT_DIR = "/srv/piagent/piagent-config"
-
+    -- Use the pi-bolt binary from PATH and the shared configuration in
+    -- /srv/piagent/piagent-config for pi-acp.
     require("agentic").setup({
        provider = "pi-acp",
        acp_providers = {
@@ -14,7 +15,8 @@ return function()
                env = provider_env,
            },
         },
-        -- Keep focus in the prompt after submitting. Moving to chat closes the picker opened by /new.
+        -- Keep focus in the prompt after submitting. Moving to chat closes
+        -- the picker opened by /new.
         settings = {
             move_cursor_to_chat_on_submit = false,
         },
@@ -151,7 +153,8 @@ return function()
         end
     end
 
-    -- shortcut: uses Agentic's thought-range namespace; update this hook if that namespace changes.
+    -- shortcut: uses Agentic's thought-range namespace;
+    -- update this hook if that namespace changes.
     install_agentic_thought_end_marker()
 
     vim.keymap.set("n", "<leader>pp", function()
@@ -163,7 +166,7 @@ return function()
     vim.keymap.set("v", "<leader>ax", function()
         require("sethy.core.agentic_exact_selection").add_visual_selection()
     end, { desc = "Add exact visual selection to Pi chat context" })
-    vim.keymap.set("v", "<leader>ak", function()
+    vim.keymap.set("v", "<leader>ak", function() 
         require("sethy.core.agentic_exact_selection").ask_to_comment_above_selection()
     end, { desc = "Ask Pi to add a comment above the selection" })
     vim.keymap.set({ "n", "v" }, "<leader>af", function()
