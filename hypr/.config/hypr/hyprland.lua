@@ -177,6 +177,8 @@ hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "
 -- Ref https://wiki.hypr.land/configuring/core/rules/workspace-rules/
 -- Workspace 1 is the default and stays available when it moves between monitors.
 hl.workspace_rule({ workspace = "1", default = true, persistent = true })
+-- Workspace 2 stays available when the picker moves its only window away.
+hl.workspace_rule({ workspace = "2", persistent = true })
 
 -- "Smart gaps" / "No gaps when only"
 -- uncomment all if you wish to use that.
