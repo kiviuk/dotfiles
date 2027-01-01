@@ -5,12 +5,14 @@ return function()
         provider_env.PI_ACP_PI_COMMAND = pi_command
     end
 
+    provider_env.PI_CODING_AGENT_DIR = "/srv/piagent/piagent-config"
+
     require("agentic").setup({
-        provider = "pi-acp",
-        acp_providers = {
-            ["pi-acp"] = {
-                env = provider_env,
-            },
+       provider = "pi-acp",
+       acp_providers = {
+           ["pi-acp"] = {
+               env = provider_env,
+           },
         },
         -- Keep focus in the prompt after submitting. Moving to chat closes the picker opened by /new.
         settings = {
