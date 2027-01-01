@@ -51,6 +51,7 @@ printf 'accel\n' > "$THOME/.config/Thunar/accels.scm"
 printf -- '-- nvim\n' > "$THOME/.config/nvim/init.lua"
 printf '#!/bin/sh\n' > "$THOME/.local/bin/network-tray.py"
 printf 'theme\n' > "$THOME/.themes/Demo/gtk-3.0/gtk.css"
+printf 'old settings\n' > "$THOME/.config/pavucontrol.ini"
 
 git -C "$TREPO" init -q -b main
 git init -q --bare -b main "$TBARE"
@@ -101,6 +102,24 @@ if HOME="$CONFLICT_HOME" bash "$TREPO/dotfiles.sh" import > /dev/null 2>&1; then
   fail "import accepted an existing destination"
 fi
 pass "import refuses a conflicting destination"
+
+mv "$THOME/.config/pavucontrol.ini" "$TMP/pavucontrol-link.old"
+printf 'new settings\n' > "$THOME/.config/pavucontrol.ini"
+if run status > "$TMP/status-overwritten.out" 2>&1; then
+  fail "status accepted an overwritten symlink"
+fi
+printf 'n\n' | run repair xdg > "$TMP/repair-cancel.out"
+[ ! -L "$THOME/.config/pavucontrol.ini" ] || fail "repair cancel restored the link"
+[ "$(cat "$TREPO/xdg/.config/pavucontrol.ini")" = "old settings" ] || fail "repair cancel changed the repo file"
+[ "$(cat "$THOME/.config/pavucontrol.ini")" = "new settings" ] || fail "repair cancel changed the current file"
+printf 'y\n' | run repair xdg > "$TMP/repair-apply.out"
+[ -L "$THOME/.config/pavucontrol.ini" ] || fail "repair did not restore the symlink"
+[ "$(readlink -f "$THOME/.config/pavucontrol.ini")" = "$(readlink -f "$TREPO/xdg/.config/pavucontrol.ini")" ] || fail "repair link points to the wrong path"
+[ "$(cat "$TREPO/xdg/.config/pavucontrol.ini")" = "new settings" ] || fail "repair did not update the repo file"
+[ "$(cat "$THOME/.config/pavucontrol.ini")" = "new settings" ] || fail "repair changed the current content"
+run repair xdg > "$TMP/repair-none.out"
+run status > "$TMP/status-repaired.out"
+pass "repair adopts overwritten files and restows them"
 
 run verify > "$TMP/verify.out"
 pass "verify passes"
