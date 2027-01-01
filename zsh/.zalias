@@ -85,10 +85,10 @@ alias priv='ssh mobe@192.168.3.23'
 pi() {
     case ${1-} in
         install|remove|uninstall|update|list|config|auth|mcp)
-            command pi-bolt "$@"
+            pia "$@"
             ;;
         *)
-            command pi-bolt "$@" --tui-mode regular
+            pia "$@" --tui-mode regular
             ;;
     esac
 }
@@ -122,12 +122,12 @@ pvtg_workitem() {
         print -u2 -- 'Usage: pvtg_workitem "description text"'
         return 2
     fi
-    if ! command -v pi-bolt >/dev/null 2>&1; then
+    if ! command -v pia >/dev/null 2>&1; then
         print -u2 -- 'pvtg_workitem: pi-bolt is unavailable.'
         return 127
     fi
     if ! command -v jq >/dev/null 2>&1; then
-        print -u2 -- 'pvtg_workitem: jq is required to validate Pi-Bolt output.'
+        print -u2 -- 'pvtg_workitem: jq is required to validate pi-bolt output.'
         return 127
     fi
 
@@ -205,7 +205,7 @@ pvtg_workitem() {
              and test("^feature/[0-9]+_[a-z0-9]+(-[a-z0-9]+)*$")
              and startswith("feature/\($r.work_item_id)_"))
     ' >/dev/null 2>&1; then
-        print -u2 -- 'pvtg_workitem: Pi-Bolt returned an invalid work-item result.'
+        print -u2 -- 'pvtg_workitem: pi-bolt returned an invalid work-item result.'
         print -u2 -- "$answer"
         return 1
     fi
@@ -307,8 +307,8 @@ pvtg_workitem_worktree() {
 }
 
 alias pup='command pi update && pi update --extensions && pi-bolt update && pi-bolt update --extensions && pi-bolt compile'
-alias pic='pi-bolt -c'
-alias pio='pi-bolt -p'
+alias pic='pia -c'
+alias pio='pia -p'
 
 # ========================================= GITHUB CLI =========================================
 alias gh_auth_login='gh auth login'
@@ -428,7 +428,7 @@ Here is a git diff I want you to analyze:
 $prompt
 EOF
 
-    cat "$diff_file" | pi-bolt -p --thinking off | tee >(wl-copy)
+    cat "$diff_file" | pia -p --thinking off | tee >(wl-copy)
 }
 
 review_local() {
