@@ -27,6 +27,7 @@ INTERNAL_MONITOR=eDP-1
 EXTERNAL_MONITOR=HDMI-A-1
 EDP_SCALE=1.5
 HDMI_SCALE=1
+HYPR_SOCKET="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:-}/.socket.sock"
 
 log() {
     logger -t hypr-lid-workspace "$@"
@@ -219,6 +220,10 @@ fi
 last=""
 last_tick=$(date +%s)
 while true; do
+    if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || [ ! -S "$HYPR_SOCKET" ]; then
+        log "Hyprland socket is gone; exiting"
+        exit 0
+    fi
     now=$(date +%s)
     resumed=0
     if [ $((now - last_tick)) -gt 10 ]; then
