@@ -34,6 +34,11 @@ repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
   exit 0
 }
 
+if git -C "$repo_root" diff --cached --quiet -- . ':(exclude)*.parquet' ':(exclude)*.xml'; then
+  status "No staged files found."
+  exit 0
+fi
+
 git_dir=$(git -C "$repo_root" rev-parse --absolute-git-dir)
 pending_file="$git_dir/LAZYGIT_PENDING_COMMIT"
 message_file=$(mktemp "${TMPDIR:-/tmp}/lazygit-review.XXXXXX")
