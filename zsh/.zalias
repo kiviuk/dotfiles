@@ -627,12 +627,12 @@ gs_each() {
 alias -s md=nvim
 alias -s txt=nvim
 alias -s csv=nvim
-alias -s pdf=firefox
-alias -s mp4=firefox
-alias -s gif=firefox
-alias -s png=firefox
-alias -s jpg=firefox
-alias -s svg=firefox
+alias -s pdf=helium
+alias -s mp4=helium
+alias -s gif=helium
+alias -s png=helium
+alias -s jpg=helium
+alias -s svg=helium
 alias -s wav=mpv
 
 # ============================================ BAT =============================================
@@ -912,7 +912,7 @@ dl() {
   for url in "$@"
   do
     (
-      command yt-dlp --cookies-from-browser firefox "${yt_args[@]}" "$url" ||
+      command yt-dlp --cookies-from-browser helium "${yt_args[@]}" "$url" ||
         # yt-dlp reads Helium's Chromium-based profile through its Chromium support.
         command yt-dlp --cookies-from-browser "chromium:$HOME/Library/Application Support/net.imput.helium" "${yt_args[@]}" "$url"
     ) &
@@ -1229,7 +1229,49 @@ EOF
 alias combine_web_files='combine_files -e html -e css -e js -e json | cpc ./out.txt'
 
 # ============================================= OPN ============================================
-opn() { ss -tulnp 2>/dev/null | column -t; }
+opn() {
+ local data
+ if data=$(sudo -n netstat -tulnp 2>/dev/null); then
+   :
+ elif [[ -t 0 ]]; then
+   data=$(sudo netstat -tulnp) || data=$(netstat -tulnp 2>/dev/null)
+ else
+   data=$(netstat -tulnp 2>/dev/null)
+ fi
+ [[ -n "$data" ]] || return 1
+
+ print -r -- "$data" | awk '
+   BEGIN { OFS = "\t" }
+   NR == 1 { next }
+   NR == 2 {
+     print "Proto", "Recv-Q", "Send-Q", "Local Address", "Foreign Address", "State",
+"PID", "Application"
+     next
+   }
+   /^[[:space:]]*$/ { next }
+   {
+     sub(/[[:space:]]+$/, "")
+     state = ($1 ~ /^tcp/) ? $6 : "-"
+     pid = "-"
+     app = "-"
+     if (match($0, /[0-9]+\/.+$/)) {
+       token = substr($0, RSTART, RLENGTH)
+       pid = token
+       sub(/\/.*/, "", pid)
+       app = token
+       sub(/^[0-9]+\//, "", app)
+       cmd = "ps -p " pid " -o args= 2>/dev/null"
+       if ((cmd | getline args) > 0) {
+         close(cmd)
+         app = args
+       } else {
+         close(cmd)
+       }
+     }
+     print $1, $2, $3, $4, $5, state, pid, app
+   }
+ ' | column -t -s $'\t'
+}
 
 # ================================= MEASURE NVIM STARTUP TIME ==================================
 svi() {
