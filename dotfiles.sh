@@ -37,6 +37,11 @@ MAX_FILE_BYTES=$((5 * 1024 * 1024))
 MOVES=(
   "bin|bin/bin"
   "Documents|public/documents/Documents"
+  ".local/bin/install-logitech-receiver-reset|local-bin/.local/bin/install-logitech-receiver-reset"
+  ".local/bin/logitech-receiver-reset|local-bin/.local/bin/logitech-receiver-reset"
+  ".local/bin/piagent|local-bin/.local/bin/piagent"
+  ".local/bin/rekindle|local-bin/.local/bin/rekindle"
+  ".local/bin/tmux-attach|local-bin/.local/bin/tmux-attach"
   ".config/workmux|workmux/.config/workmux"
   ".zshrc|zsh/.zshrc"
   ".zshenv|zsh/.zshenv"
