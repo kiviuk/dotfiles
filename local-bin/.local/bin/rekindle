@@ -1,0 +1,1537 @@
+#!/usr/bin/env python3
+"""rekindle: session snapshot + restore for Hyprland (0.55+).
+
+    rekindle save [NAME]        snapshot every window: class, workspace, monitor, geometry, command, cwd
+    rekindle restore [NAME]     relaunch what is not running and put each new window back in place
+    rekindle list | show | delete | offer
+
+Python 3.11+ standard library only. Talks to Hyprland over its IPC socket.
+"""
+
+import hashlib
+import json
+import os
+import re
+import shlex
+import socket
+import sys
+import time
+import tomllib
+from pathlib import Path
+
+# argparse, shutil, subprocess and fcntl are imported where they are used: the autosave timer needs
+# none of them, and they are a third of its start-up time.
+
+VERSION = "0.1.0"
+SNAPSHOT_VERSION = 1
+
+# --------------------------------------------------------------------------- defaults
+
+# Never restored: launchers, bars, prompts and pickers that are not part of a desk.
+TRANSIENT_CLASSES = [
+    r"", r"rofi", r"wofi", r"fuzzel", r"tofi.*", r"bemenu.*", r"dmenu.*", r"walker", r"anyrun", r"ulauncher",
+    r"dunst", r"mako", r"swaync.*", r"eww.*", r"waybar", r"ags", r"quickshell.*",
+    r".*polkit.*", r".*policykit.*", r"hyprpolkitagent",
+    r"xdg-desktop-portal.*", r"org\.freedesktop\.impl\.portal\..*", r"hyprland-share-picker", r"hyprland-dialog",
+    r"pinentry.*", r"gcr-prompter", r".*askpass.*", r"zenity", r"yad", r"kdialog",
+    r"hyprlock", r"swaylock", r"gtklock", r"wlogout",
+]
+
+# Games and game launchers: they open where you start them, a session restore leaves them alone.
+GAME_CLASSES = [
+    r"steam", r"steam_app_.*", r"steam_proton.*", r"steamwebhelper", r"cs2", r"dota2", r"gamescope.*",
+    r"(org\.vinegarhq\.)?sober", r"(org\.vinegarhq\.)?vinegar", r"roblox.*",
+    r".*\.exe", r"wine.*", r"lutris", r"net\.lutris\.lutris", r"heroic", r"com\.heroicgameslauncher\.hgl",
+    r"com\.usebottles\.bottles", r"org\.prismlauncher\.prismlauncher", r"minecraft.*", r"protontricks.*",
+    r"itch", r"com\.valvesoftware\.steam",
+]
+
+# A window whose process has one of these as itself or an ancestor is a game.
+GAME_PROCESSES = [
+    "steam", "reaper", "pressure-vessel", "pv-bwrap", "pv-adverb", "gamescope", "gamescope-wl", "wine", "wine64",
+    "wine-preloader", "wine64-preloader", "wineserver", "proton", "lutris", "lutris-wrapper", "heroic",
+    "umu-run", "gamemoderun", "sober", "bottles",
+]
+
+# ...or that has one of these in its environment.
+GAME_ENV = ["SteamAppId", "SteamGameId", "STEAM_COMPAT_APP_ID", "WINELOADERNOEXEC", "WINEPREFIX",
+            "LUTRIS_GAME_UUID", "HEROIC_APP_NAME", "GAMESCOPE_WAYLAND_DISPLAY"]
+
+# Terminals: how to hand them a command, and which of their own flags set the start folder.
+TERMINALS = [
+    (r"alacritty", {"exec": ["-e"], "cwd": ["--working-directory"]}),
+    (r"kitty", {"exec": [], "cwd": ["--directory", "-d"]}),
+    (r"foot(client)?", {"exec": [], "cwd": ["--working-directory", "-D"]}),
+    (r"(com\.mitchellh\.)?ghostty", {"exec": ["-e"], "cwd": ["--working-directory"]}),
+    (r"(org\.wezfurlong\.)?wezterm(-gui)?", {"exec": ["-e"], "cwd": ["--cwd"]}),
+    (r"(org\.kde\.)?konsole", {"exec": ["-e"], "cwd": ["--workdir"]}),
+    (r"u?xterm|st(-256color)?|urxvt|rxvt.*", {"exec": ["-e"], "cwd": []}),
+]
+
+SHELLS = {"sh", "bash", "zsh", "fish", "dash", "ksh", "mksh", "tcsh", "csh", "nu", "xonsh", "elvish", "pwsh", "ion"}
+
+DEFAULT_CONFIG = {
+    "autosave": {"keep": 20, "keep_sessions": 3, "keep_per_session": 3},
+    "restore": {
+        "timeout": 30, "skip_games": True, "skip_classes": [], "allow_classes": [], "skip_titles": [],
+        "skip_workspaces": [], "autostarted": [], "launchers": [], "restore_fullscreen": True,
+        "move_workspaces": True, "keep_focus": True,
+    },
+    "offer": {"delay": 5, "timeout": 0},
+    "terminals": {"classes": [], "rerun": []},
+    "apps": {},
+}
+
+
+def die(msg, code=1):
+    print(f"rekindle: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def state_dir():
+    return Path(os.environ.get("REKINDLE_STATE_DIR")
+                or Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "rekindle")
+
+
+def config_path():
+    return Path(os.environ.get("REKINDLE_CONFIG")
+                or Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "rekindle/config.toml")
+
+
+def load_config(path=None, strict=True):
+    """Defaults merged with the user's TOML. A broken file aborts (strict) or falls back to defaults."""
+    cfg = json.loads(json.dumps(DEFAULT_CONFIG))
+    path = Path(path) if path else config_path()
+    if not path.exists():
+        return cfg
+    try:
+        with open(path, "rb") as f:
+            user = tomllib.load(f)
+    except (tomllib.TOMLDecodeError, OSError) as e:
+        if strict:
+            die(f"{path}: {e}", 2)
+        print(f"rekindle: {path}: {e} (using defaults)", file=sys.stderr)
+        return cfg
+    for section, values in user.items():
+        if section not in cfg or not isinstance(values, dict):
+            print(f"rekindle: {path}: unknown section [{section}] ignored", file=sys.stderr)
+            continue
+        if section == "apps":
+            cfg["apps"] = {str(k): v for k, v in values.items() if isinstance(v, dict)}
+            continue
+        for key, value in values.items():
+            if key not in cfg[section]:
+                print(f"rekindle: {path}: unknown key {section}.{key} ignored", file=sys.stderr)
+                continue
+            cfg[section][key] = value
+    return cfg
+
+
+def rx_any(patterns, text):
+    """True when one of the regexes matches the whole text (case-insensitive)."""
+    for p in patterns:
+        try:
+            if re.fullmatch(p, text or "", re.IGNORECASE):
+                return True
+        except re.error:
+            continue
+    return False
+
+
+# --------------------------------------------------------------------------- Hyprland IPC
+
+class HyprError(Exception):
+    pass
+
+
+class Hypr:
+    """Hyprland's request socket ($XDG_RUNTIME_DIR/hypr/<signature>/.socket.sock)."""
+
+    def __init__(self, signature=None):
+        self.signature = signature or self.find_instance()
+        if not self.signature:
+            raise HyprError("Hyprland is not running (no instance socket found)")
+        self.sock_path = self.runtime_dir() / self.signature / ".socket.sock"
+
+    @staticmethod
+    def runtime_dir():
+        return Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "hypr"
+
+    @classmethod
+    def find_instance(cls):
+        """The instance from the environment, else the newest one with a live socket (timers, TTYs)."""
+        base = cls.runtime_dir()
+        env = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+        if env and cls._alive(base / env / ".socket.sock"):
+            return env
+        try:
+            dirs = sorted((d for d in base.iterdir() if d.is_dir()), key=lambda d: d.stat().st_mtime, reverse=True)
+        except OSError:
+            return None
+        for d in dirs:
+            if cls._alive(d / ".socket.sock"):
+                return d.name
+        return None
+
+    @staticmethod
+    def _alive(path):
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.settimeout(1)
+            s.connect(str(path))
+            s.close()
+            return True
+        except OSError:
+            return False
+
+    def request(self, command):
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.settimeout(5)
+            s.connect(str(self.sock_path))
+            s.sendall(command.encode())
+            chunks = []
+            while True:
+                chunk = s.recv(65536)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+            s.close()
+        except OSError as e:
+            raise HyprError(f"Hyprland socket: {e}") from e
+        return b"".join(chunks).decode("utf-8", "replace")
+
+    def query(self, what):
+        raw = self.request(f"j/{what}")
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError as e:
+            raise HyprError(f"hyprctl {what}: {raw[:120]!r}") from e
+
+    def clients(self):
+        return self.query("clients")
+
+    def monitors(self):
+        return self.query("monitors")
+
+    def workspaces(self):
+        return self.query("workspaces")
+
+    def active_window(self):
+        try:
+            win = self.query("activewindow")
+        except HyprError:
+            return {}
+        return win if isinstance(win, dict) else {}
+
+    def dispatch(self, expr):
+        """Run one Lua dispatcher (`hyprctl dispatch 'hl.dsp...'`). Returns (ok, reply)."""
+        reply = self.request(f"/dispatch {expr}").strip()
+        return reply == "ok", reply
+
+
+# --------------------------------------------------------------------------- /proc
+
+class Proc:
+    """Read-only view of /proc; `root` can point at a fixture tree in tests."""
+
+    def __init__(self, root="/proc"):
+        self.root = Path(root)
+
+    def _read(self, pid, name):
+        try:
+            return (self.root / str(pid) / name).read_bytes()
+        except OSError:
+            return b""
+
+    def cmdline(self, pid):
+        raw = self._read(pid, "cmdline")
+        if not raw:
+            return []
+        argv = [a.decode("utf-8", "replace") for a in raw.split(b"\0")]
+        while argv and argv[-1] == "":
+            argv.pop()
+        return argv
+
+    def _link(self, pid, name):
+        try:
+            target = os.readlink(self.root / str(pid) / name)
+        except OSError:
+            return None
+        return target[:-10] if target.endswith(" (deleted)") else target
+
+    def exe(self, pid):
+        return self._link(pid, "exe")
+
+    def cwd(self, pid):
+        return self._link(pid, "cwd")
+
+    def stat(self, pid):
+        """comm, ppid, pgrp, tpgid (foreground process group of the controlling tty)."""
+        raw = self._read(pid, "stat").decode("utf-8", "replace")
+        if ")" not in raw:
+            return None
+        comm = raw[raw.index("(") + 1:raw.rindex(")")]
+        rest = raw[raw.rindex(")") + 2:].split()
+        try:
+            return {"comm": comm, "ppid": int(rest[1]), "pgrp": int(rest[2]), "tpgid": int(rest[5])}
+        except (IndexError, ValueError):
+            return None
+
+    def children(self, pid):
+        raw = self._read(pid, f"task/{pid}/children").decode().split()
+        if raw:
+            return [int(p) for p in raw]
+        if (self.root / str(pid) / "task" / str(pid) / "children").exists():
+            return []
+        kids = []  # kernels without CONFIG_PROC_CHILDREN: scan
+        for entry in self.root.iterdir():
+            if entry.name.isdigit():
+                st = self.stat(entry.name)
+                if st and st["ppid"] == int(pid):
+                    kids.append(int(entry.name))
+        return sorted(kids)
+
+    def environ(self, pid):
+        env = {}
+        for item in self._read(pid, "environ").split(b"\0"):
+            key, sep, value = item.partition(b"=")
+            if sep:
+                env[key.decode("utf-8", "replace")] = value.decode("utf-8", "replace")
+        return env
+
+    def cgroup(self, pid):
+        return self._read(pid, "cgroup").decode("utf-8", "replace")
+
+    def appimage_for(self, argv0):
+        """/tmp/.mount_XXXX/AppRun -> the AppImage file that is mounted there (its runtime process)."""
+        m = re.match(r"(/tmp/\.mount_[^/]+)/", argv0)
+        if not m:
+            return None
+        try:
+            mounts = (self.root / "self" / "mountinfo").read_text()
+        except OSError:
+            return None
+        source = None
+        for line in mounts.splitlines():
+            left, _, right = line.partition(" - ")
+            fields = left.split()
+            if len(fields) > 4 and fields[4] == m.group(1) and right.split()[1:2]:
+                source = right.split()[1]
+        if not source:
+            return None
+        for entry in self.root.iterdir():
+            if entry.name.isdigit():
+                exe = self.exe(entry.name)
+                if exe and os.path.basename(exe) == os.path.basename(source):
+                    return exe
+        return None
+
+    def ancestors(self, pid, limit=16):
+        """comm of the process and its parents, nearest first."""
+        names = []
+        seen = set()
+        while pid and pid > 1 and pid not in seen and len(names) < limit:
+            seen.add(pid)
+            st = self.stat(pid)
+            if not st:
+                break
+            names.append(st["comm"])
+            pid = st["ppid"]
+        return names
+
+
+def split_packed_cmdline(argv):
+    """Electron apps overwrite their command line with one space-joined string: split it back."""
+    if len(argv) != 1 or " " not in argv[0] or os.path.exists(argv[0]):
+        return argv
+    words = argv[0].split(" ")
+    for i in range(len(words), 0, -1):  # longest prefix that is a real file = the binary (paths may hold spaces)
+        head = " ".join(words[:i])
+        if os.path.isfile(head):
+            tail = " ".join(words[i:])
+            try:
+                return [head] + shlex.split(tail)
+            except ValueError:
+                return [head] + tail.split()
+    return argv
+
+
+def terminal_spec(cls, cfg):
+    for pattern, spec in TERMINALS:
+        if re.fullmatch(pattern, cls or "", re.IGNORECASE):
+            return spec
+    if rx_any(cfg["terminals"]["classes"], cls):
+        return {"exec": ["-e"], "cwd": []}
+    return None
+
+
+def strip_cwd_flags(argv, flags):
+    """Drop `--working-directory DIR` / `--working-directory=DIR` so the restored cwd wins."""
+    out, skip = [], False
+    for i, arg in enumerate(argv):
+        if skip:
+            skip = False
+            continue
+        if i > 0 and arg in flags:
+            skip = True
+            continue
+        if i > 0 and any(arg.startswith(f + "=") for f in flags if f.startswith("--")):
+            continue
+        out.append(arg)
+    return out
+
+
+def ssh_is_plain_login(argv):
+    """`ssh [options] host` with no remote command: the only ssh worth re-running blindly."""
+    with_value = set("BbcDEeFIiJLlmOoPpQRSWw")
+    rest = argv[1:]
+    dest = None
+    i = 0
+    while i < len(rest):
+        arg = rest[i]
+        if dest is None and arg.startswith("-") and len(arg) > 1:
+            if arg[1] in with_value and len(arg) == 2:
+                i += 1
+        elif dest is None:
+            dest = arg
+        else:
+            return False
+        i += 1
+    return dest is not None
+
+
+def describe_process(proc, pid, cfg):
+    """What it takes to start this window's program again, plus hints that it is a game."""
+    info = {"argv": [], "cwd": None, "exe": None, "hints": []}
+    if not pid or pid <= 0:
+        return info
+    argv = split_packed_cmdline(proc.cmdline(pid))
+    env = proc.environ(pid)
+    info["exe"] = proc.exe(pid)
+    info["cwd"] = proc.cwd(pid)
+
+    if argv and argv[0].startswith("/tmp/.mount_"):
+        # an AppImage: its mount point is gone after a reboot, the file is not
+        appimage = env.get("APPIMAGE") or proc.appimage_for(argv[0])
+        if appimage:
+            argv = [appimage] + argv[1:]
+        if info["cwd"] and info["cwd"].startswith("/tmp/.mount_"):
+            info["cwd"] = None
+    flatpak = re.search(r"app-flatpak-(.+?)-\d+\.scope", proc.cgroup(pid))
+    if flatpak:
+        argv = ["flatpak", "run", flatpak.group(1)]
+    info["argv"] = argv
+
+    hints = []
+    game_procs = set(GAME_PROCESSES) | {str(x) for x in cfg["restore"]["launchers"]}
+    for depth, name in enumerate(proc.ancestors(pid)):
+        if name in game_procs or name.lower().endswith(".exe"):
+            hints.append(f"process:{name}" if depth == 0 else f"parent:{name}")
+            break
+    for key in GAME_ENV:
+        if key in env:
+            hints.append(f"env:{key}")
+            break
+    if argv and re.search(r"\.exe$", argv[0], re.IGNORECASE):
+        hints.append("windows-exe")
+    info["hints"] = hints
+    return info
+
+
+def describe_terminal(proc, pid, cfg, nth=0, tmux_clients=None):
+    """Folder, foreground command and tmux/zellij session of the shell inside a terminal window."""
+    kids = proc.children(pid)
+    if not kids:
+        return None
+    shells = [k for k in kids if (proc.stat(k) or {}).get("comm") in SHELLS]
+    pool = shells or kids
+    child = pool[nth] if nth < len(pool) else pool[-1]
+    st = proc.stat(child) or {}
+    term = {"cwd": proc.cwd(child), "shell": proc.exe(child) if st.get("comm") in SHELLS else None,
+            "fg": None, "mux": None}
+    fg_pid = st.get("tpgid", 0)
+    if fg_pid and fg_pid > 0 and fg_pid != st.get("pgrp") and fg_pid != child:
+        fg_argv = proc.cmdline(fg_pid)
+        fg_comm = (proc.stat(fg_pid) or {}).get("comm", "")
+        if fg_argv:
+            term["fg"] = fg_argv
+        if fg_comm.startswith("tmux"):
+            clients = tmux_clients() if callable(tmux_clients) else (tmux_clients or {})
+            session = clients.get(fg_pid)
+            if session:
+                term["mux"] = {"type": "tmux", "session": session}
+        elif fg_comm == "zellij":
+            session = zellij_session(fg_argv) or proc.environ(fg_pid).get("ZELLIJ_SESSION_NAME")
+            if session:
+                term["mux"] = {"type": "zellij", "session": session}
+    return term
+
+
+def zellij_session(argv):
+    for i, arg in enumerate(argv[1:], 1):
+        if arg in ("attach", "a", "-s", "--session") and i + 1 < len(argv) and not argv[i + 1].startswith("-"):
+            return argv[i + 1]
+    return None
+
+
+def tmux_client_sessions():
+    """client pid -> session name, from the running tmux server (empty when there is none)."""
+    import shutil
+    import subprocess
+    if not shutil.which("tmux"):
+        return {}
+    try:
+        out = subprocess.run(["tmux", "list-clients", "-F", "#{client_pid}\t#{session_name}"],
+                             capture_output=True, text=True, timeout=2).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    clients = {}
+    for line in out.splitlines():
+        pid, _, name = line.partition("\t")
+        if pid.isdigit() and name:
+            clients[int(pid)] = name
+    return clients
+
+
+# --------------------------------------------------------------------------- snapshot
+
+def monitor_box(mon):
+    """Logical position and size of a monitor (scale and rotation applied)."""
+    scale = mon.get("scale") or 1
+    w, h = mon.get("width", 0) / scale, mon.get("height", 0) / scale
+    if mon.get("transform", 0) % 2:
+        w, h = h, w
+    return mon.get("x", 0), mon.get("y", 0), round(w), round(h)
+
+
+def workspace_selector(ws):
+    """Snapshot workspace -> the string Hyprland's dispatchers and rules take."""
+    name = str(ws.get("name", ""))
+    wid = ws.get("id")
+    if name.startswith("special"):
+        return name
+    if isinstance(wid, int) and wid > 0 and name == str(wid):
+        return str(wid)
+    if name.lstrip("-").isdigit():
+        return name
+    return f"name:{name}"
+
+
+def take_snapshot(hypr, proc, cfg, name=None, tmux_clients=tmux_client_sessions):
+    monitors = hypr.monitors()
+    by_id = {m["id"]: m for m in monitors}
+    clients = [c for c in hypr.clients() if c.get("mapped", True)]
+    shared = {}
+    for c in clients:
+        shared.setdefault(c.get("pid"), []).append(c.get("address"))
+    tmux_cache = {}
+
+    def tmux_lookup():
+        if "v" not in tmux_cache:
+            tmux_cache["v"] = tmux_clients() if callable(tmux_clients) else (tmux_clients or {})
+        return tmux_cache["v"]
+
+    windows = []
+    for c in clients:
+        mon = by_id.get(c.get("monitor"), {})
+        mx, my, _, _ = monitor_box(mon) if mon else (0, 0, 0, 0)
+        ws = c.get("workspace") or {}
+        cls = c.get("initialClass") or c.get("class") or ""
+        pid = c.get("pid") or 0
+        info = describe_process(proc, pid, cfg)
+        if c.get("contentType") == "game":
+            info["hints"].append("content:game")
+        win = {
+            "class": c.get("class", ""), "initial_class": c.get("initialClass", ""),
+            "title": c.get("title", ""), "initial_title": c.get("initialTitle", ""),
+            "workspace": {"id": ws.get("id"), "name": str(ws.get("name", ws.get("id", "")))},
+            "monitor": mon.get("name"), "monitor_desc": mon.get("description"),
+            "floating": bool(c.get("floating")), "at": c.get("at"), "size": c.get("size"),
+            "rel": [c["at"][0] - mx, c["at"][1] - my] if c.get("at") else None,
+            "fullscreen": int(c.get("fullscreen") or 0), "pinned": bool(c.get("pinned")),
+            "xwayland": bool(c.get("xwayland")), "pid": pid,
+            "argv": info["argv"], "cwd": info["cwd"], "exe": info["exe"], "hints": info["hints"],
+        }
+        if terminal_spec(cls, cfg):
+            nth = shared.get(pid, []).index(c.get("address")) if pid in shared else 0
+            term = describe_terminal(proc, pid, cfg, nth, tmux_lookup)
+            if term:
+                win["term"] = term
+        windows.append(win)
+
+    def order(w):  # launch order = reading order per workspace, so tiled layouts come back roughly the same
+        at = w.get("at") or [0, 0]
+        return (str(w["workspace"]["name"]), at[0], at[1])
+
+    windows.sort(key=order)
+    return {
+        "version": SNAPSHOT_VERSION, "name": name, "saved_at": int(time.time()),
+        "instance": hypr.signature,
+        "monitors": [{"name": m.get("name"), "description": m.get("description"), "model": m.get("model"),
+                      "box": list(monitor_box(m))} for m in monitors],
+        "windows": windows,
+    }
+
+
+def layout_digest(snap):
+    """Hash of everything but titles and the timestamp: equal digest = same desk."""
+    rows = []
+    for w in snap["windows"]:
+        term = w.get("term") or {}
+        rows.append([w["class"], w["workspace"]["name"], w["monitor_desc"], w["floating"],
+                     w["at"] if w["floating"] else None, w["size"] if w["floating"] else None,
+                     w["fullscreen"], w["pinned"], w["argv"], w["cwd"], term.get("cwd"), term.get("mux")])
+    return hashlib.sha1(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+
+
+# --------------------------------------------------------------------------- snapshot store
+
+class Store:
+    def __init__(self, root=None):
+        self.root = Path(root) if root else state_dir()
+        self.auto = self.root / "auto"
+        self.named = self.root / "named"
+
+    def _ensure(self):
+        for d in (self.root, self.auto, self.named):
+            d.mkdir(parents=True, exist_ok=True)
+            try:
+                os.chmod(d, 0o700)  # titles and folders are nobody else's business
+            except OSError:
+                pass
+
+    @staticmethod
+    def _write(path, snap):
+        tmp = path.with_suffix(".tmp")
+        with open(tmp, "w") as f:
+            json.dump(snap, f, indent=1)
+            f.write("\n")
+        os.replace(tmp, path)
+
+    @staticmethod
+    def _read(path):
+        try:
+            with open(path) as f:
+                snap = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            return None
+        if not isinstance(snap, dict) or not isinstance(snap.get("windows"), list):
+            return None
+        snap["_path"] = str(path)
+        snap["_id"] = path.stem
+        return snap
+
+    def autos(self):
+        """Autosaves, newest first."""
+        snaps = [s for s in (self._read(p) for p in self.auto.glob("auto-*.json")) if s]
+        return sorted(snaps, key=lambda s: (s.get("saved_at", 0), s["_id"]), reverse=True)
+
+    def names(self):
+        return sorted(p.stem for p in self.named.glob("*.json"))
+
+    def save_named(self, name, snap):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", name) or name in ("last", "latest"):
+            die(f"bad snapshot name {name!r} (letters, digits, . _ -; not 'last' or 'latest')")
+        self._ensure()
+        path = self.named / f"{name}.json"
+        self._write(path, snap)
+        return path
+
+    def save_auto(self, snap, cfg):
+        """Write an autosave: in place when only titles changed, a new file when the desk changed."""
+        self._ensure()
+        autos = self.autos()
+        mine = [s for s in autos if s.get("instance") == snap["instance"]]
+        if mine:
+            newest = mine[0]
+            if layout_digest(newest) == layout_digest(snap):
+                if newest["windows"] == snap["windows"]:
+                    return Path(newest["_path"]), "unchanged"
+                self._write(Path(newest["_path"]), snap)
+                return Path(newest["_path"]), "updated"
+        stem = time.strftime("auto-%Y%m%d-%H%M%S", time.localtime(snap["saved_at"]))
+        path = self.auto / f"{stem}.json"
+        n = 1
+        while path.exists():
+            n += 1
+            path = self.auto / f"{stem}-{n}.json"
+        self._write(path, snap)
+        self.prune(snap["instance"], cfg)
+        return path, "saved"
+
+    def prune(self, current, cfg):
+        """Keep the last N of this session and a few from each of the previous sessions."""
+        keep = max(1, int(cfg["autosave"]["keep"]))
+        sessions = max(1, int(cfg["autosave"]["keep_sessions"]))
+        per = max(1, int(cfg["autosave"]["keep_per_session"]))
+        groups, order = {}, []
+        for s in self.autos():
+            inst = s.get("instance")
+            if inst not in groups:
+                groups[inst] = []
+                order.append(inst)
+            groups[inst].append(s)
+        removed = []
+        earlier = [i for i in order if i != current]
+        for inst, snaps in groups.items():
+            if inst == current:
+                doomed = snaps[keep:]
+            elif inst in earlier[:sessions]:
+                doomed = snaps[per:]
+            else:
+                doomed = snaps
+            for s in doomed:
+                try:
+                    os.unlink(s["_path"])
+                    removed.append(s["_id"])
+                except OSError:
+                    pass
+        return removed
+
+    def resolve(self, name, current=None):
+        """NAME -> snapshot. None/'last' = the previous session's final autosave; 'latest' = newest."""
+        autos = self.autos()
+        if name in (None, "last"):
+            previous = [s for s in autos if s.get("instance") != current]
+            pick = (previous or autos)
+            return pick[0] if pick else None
+        if name == "latest":
+            return autos[0] if autos else None
+        snap = self._read(self.named / f"{name}.json")
+        if snap:
+            return snap
+        for s in autos:
+            if s["_id"] == name:
+                return s
+        return None
+
+    def delete(self, name):
+        for path in (self.named / f"{name}.json", self.auto / f"{name}.json"):
+            if path.exists():
+                path.unlink()
+                return True
+        return False
+
+
+# --------------------------------------------------------------------------- plan
+
+def class_key(win):
+    return (win.get("initial_class") or win.get("initialClass") or win.get("class") or "").casefold()
+
+
+def classes_of(win):
+    """Class and initial class of a saved window or a live client, casefolded."""
+    names = (win.get("class"), win.get("initial_class"), win.get("initialClass"))
+    return {n.casefold() for n in names if n}
+
+
+def app_override(win, cfg):
+    """[apps."<class regex>"] table for this window, if any."""
+    for pattern, table in cfg["apps"].items():
+        if rx_any([pattern], win.get("initial_class") or win.get("initialClass") or "") \
+                or rx_any([pattern], win.get("class") or ""):
+            return table
+    return {}
+
+
+def skip_reason(win, cfg, at_start=False):
+    """Why a saved window is not restored, or None. at_start: Hyprland just started (the offer)."""
+    r = cfg["restore"]
+    classes = [win.get("class") or "", win.get("initial_class") or ""]
+    override = app_override(win, cfg)
+    if override.get("skip"):
+        return "skipped in config"
+    allowed = any(rx_any(r["allow_classes"], c) for c in classes)
+    if not allowed:
+        if all(rx_any(TRANSIENT_CLASSES, c) for c in classes):
+            return "transient"
+        if any(rx_any(r["skip_classes"], c) for c in classes if c):
+            return "skipped in config"
+        if r["skip_games"]:
+            if any(rx_any(GAME_CLASSES, c) for c in classes if c):
+                return "game"
+            if win.get("hints"):
+                return f"game ({win['hints'][0]})"
+    if rx_any(r["skip_titles"], win.get("title") or ""):
+        return "skipped in config (title)"
+    if rx_any(r["skip_workspaces"], str(win["workspace"]["name"])):
+        return "workspace skipped in config"
+    if at_start and any(rx_any(r["autostarted"], c) for c in classes if c):
+        return "started by your autostart"
+    return None
+
+
+def resolve_executable(argv0, win):
+    """Absolute path of the program, trying the saved path, then PATH, then the class name."""
+    import shutil
+    extra = [str(Path.home() / ".local/bin"), "/usr/local/bin", "/usr/bin", "/bin"]
+    path = os.pathsep.join([os.environ.get("PATH", "")] + extra)
+    base = os.path.basename(argv0)
+    candidates = [argv0, base, base.lower(), win.get("initial_class") or "", (win.get("initial_class") or "").lower(),
+                  win.get("class") or "", (win.get("class") or "").lower()]
+    for cand in candidates:
+        if not cand:
+            continue
+        if "/" in cand:
+            if not os.path.isabs(cand):
+                cand = os.path.join(win.get("cwd") or "/", cand)
+            if os.path.isfile(cand) and os.access(cand, os.X_OK):
+                return cand
+            continue
+        found = shutil.which(cand, path=path)
+        if found:
+            return found
+    return None
+
+
+def desktop_dirs():
+    home = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share")
+    dirs = [home] + (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(os.pathsep)
+    return [Path(d) / "applications" for d in dirs if d]
+
+
+def desktop_entry_command(win, dirs=None):
+    """Exec line of the launcher entry for this window's class (StartupWMClass or file name)."""
+    wanted = classes_of(win)
+    if not wanted:
+        return None
+    by_name = None
+    for d in (dirs if dirs is not None else desktop_dirs()):
+        try:
+            files = sorted(d.glob("*.desktop"))
+        except OSError:
+            continue
+        for path in files:
+            entry = {}
+            try:
+                lines = path.read_text(errors="replace").splitlines()
+            except OSError:
+                continue
+            section = None
+            for line in lines:
+                if line.startswith("["):
+                    section = line.strip()
+                elif section == "[Desktop Entry]" and "=" in line:
+                    key, _, value = line.partition("=")
+                    entry.setdefault(key.strip(), value.strip())
+            if not entry.get("Exec") or "true" in (entry.get("NoDisplay"), entry.get("Hidden"), entry.get("Terminal")):
+                continue
+            command = re.sub(r"\s*%[a-zA-Z]", "", entry["Exec"]).replace("%%", "%").strip()
+            if entry.get("StartupWMClass", "").casefold() in wanted:
+                return command
+            if by_name is None and path.stem.casefold() in wanted:
+                by_name = command
+    return by_name
+
+
+def build_command(win, cfg):
+    """(shell command, None) to start this window's program again, or (None, reason)."""
+    override = app_override(win, cfg)
+    cwd = win.get("cwd")
+    if override.get("launch"):
+        return prefix_cwd(os.path.expanduser(str(override["launch"])), cwd if override.get("cwd", True) else None), None
+    argv = list(win.get("argv") or [])
+    if not argv:
+        return None, "no command recorded"
+    cls = win.get("initial_class") or win.get("class") or ""
+    spec = terminal_spec(cls, cfg)
+    term = win.get("term")
+    if spec:
+        argv = strip_cwd_flags(argv, spec["cwd"])
+    volatile = argv[0].startswith("/tmp/")  # an AppImage mount we could not trace back to its file
+    exe = None if volatile else resolve_executable(argv[0], win)
+    if not exe:
+        # the binary moved (app update, AppImage mount): start it the way the launcher would
+        entry = None if spec else desktop_entry_command(win)
+        if entry:
+            return prefix_cwd(entry, cwd), None
+        exe = resolve_executable(argv[0], win) if volatile else None
+        if not exe:
+            return None, f"command not found: {argv[0]}"
+    argv[0] = exe
+    if spec and term:
+        cwd = term.get("cwd") or cwd
+        custom = any(a in ("-e", "--command", "-x", "--") or not a.startswith("-") for a in argv[1:])
+        if not custom:
+            inner = terminal_inner(term, cfg)
+            if inner:
+                argv += spec["exec"] + inner
+    return prefix_cwd("exec " + shlex.join(argv), cwd), None
+
+
+def terminal_inner(term, cfg):
+    """Command to run inside a restored terminal: the tmux/zellij session or an allowed foreground program."""
+    mux = term.get("mux") or {}
+    if mux.get("type") == "tmux" and mux.get("session"):
+        return ["tmux", "new-session", "-A", "-s", mux["session"]]
+    if mux.get("type") == "zellij" and mux.get("session"):
+        return ["zellij", "attach", "-c", mux["session"]]
+    fg = term.get("fg") or []
+    if fg:
+        prog = os.path.basename(fg[0])
+        if prog in [str(x) for x in cfg["terminals"]["rerun"]] and (prog != "ssh" or ssh_is_plain_login(fg)):
+            shell = term.get("shell") or os.environ.get("SHELL") or "/bin/sh"
+            return [shell, "-ic", f"{shlex.join(fg)}; exec {shlex.quote(shell)}"]
+    return None
+
+
+def prefix_cwd(command, cwd):
+    if cwd and cwd != "/":
+        return f"cd {shlex.quote(cwd)} 2>/dev/null; {command}"
+    return command
+
+
+def match_score(saved, current, live_cwd=None):
+    """How likely a window on screen is this saved window (same class already established)."""
+    score = 0
+    if str(saved["workspace"]["name"]) == str((current.get("workspace") or {}).get("name")):
+        score += 4
+    term = saved.get("term") or {}
+    if term.get("cwd") and live_cwd and term["cwd"] == live_cwd:
+        score += 3
+    if saved.get("title") and saved["title"] == current.get("title"):
+        score += 2
+    if saved.get("pid") and saved["pid"] == current.get("pid"):
+        score += 5  # same process: a snapshot of this very session
+    return score
+
+
+def build_plan(snap, clients, cfg, live_cwd=lambda c: None, at_start=False):
+    """Decide per saved window: skip, running (already open) or launch. Pure: no side effects.
+
+    Returns a list of entries {win, action, reason, command, group, lead}; windows that shared a
+    process (one browser with three windows) form a group that is launched once by its lead.
+    """
+    entries = []
+    for i, win in enumerate(snap["windows"]):
+        entries.append({"index": i, "win": win, "action": "launch", "reason": skip_reason(win, cfg, at_start),
+                        "command": None, "group": None, "lead": False})
+
+    # 1. pair saved windows with the ones already open, per class, best matches first
+    current = [c for c in clients if c.get("mapped", True)]
+    by_class = {}
+    for c in current:
+        by_class.setdefault(class_key(c), []).append(c)
+    for key in {class_key(e["win"]) for e in entries}:
+        mine = [e for e in entries if class_key(e["win"]) == key]
+        pool = list(by_class.get(key, []))
+        if not pool or not key:
+            continue
+        pairs = []
+        for e in mine:
+            for c in pool:
+                # ties: restorable windows claim an open window before skipped ones do (fewer launches)
+                pairs.append((match_score(e["win"], c, live_cwd(c)), 0 if e["reason"] else 1, -e["index"], e, c))
+        pairs.sort(key=lambda p: p[:3], reverse=True)
+        used_e, used_c = set(), set()
+        for _, _, _, e, c in pairs:
+            if e["index"] in used_e or c["address"] in used_c:
+                continue
+            used_e.add(e["index"])
+            used_c.add(c["address"])
+            e["running"] = c["address"]
+
+    for e in entries:
+        if e["reason"]:
+            e["action"] = "skip"
+        elif e.get("running"):
+            e["action"], e["reason"] = "running", "already open"
+
+    # 2. group what is left by process: one launch per program, terminals one per window
+    groups = {}
+    for e in entries:
+        if e["action"] != "launch":
+            continue
+        win = e["win"]
+        cls = win.get("initial_class") or win.get("class") or ""
+        override = app_override(win, cfg)
+        if terminal_spec(cls, cfg) and override.get("once") is not True:
+            gid = f"w{e['index']}"
+        elif override.get("once") is True:
+            gid = f"c{class_key(win)}"
+        elif override.get("once") is False or not win.get("pid"):
+            gid = f"w{e['index']}"
+        else:
+            gid = f"p{win['pid']}"
+        e["group"] = gid
+        groups.setdefault(gid, []).append(e)
+
+    for gid, members in groups.items():
+        key = class_key(members[0]["win"])
+        if len(members) > 1 and by_class.get(key):
+            # the program is running and manages its own windows: a second start would only open a blank one
+            for e in members:
+                e["action"], e["reason"] = "skip", "app is open and keeps its own windows"
+            continue
+        command, problem = build_command(members[0]["win"], cfg)
+        for n, e in enumerate(members):
+            if problem:
+                e["action"], e["reason"] = "skip", problem
+            else:
+                e["command"] = command
+                e["lead"] = n == 0
+    return entries
+
+
+def plan_counts(entries):
+    counts = {"launch": 0, "running": 0, "skip": 0}
+    for e in entries:
+        counts[e["action"]] += 1
+    return counts
+
+
+# --------------------------------------------------------------------------- restore
+
+def lua_str(text):
+    return '"' + str(text).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+
+
+def map_monitor(win, monitors):
+    """Saved monitor -> the connected one: by description (stable), then model, then connector name."""
+    desc, name = win.get("monitor_desc"), win.get("monitor")
+    for m in monitors:
+        if desc and m.get("description") == desc:
+            return m
+    for m in monitors:
+        if desc and m.get("model") and m["model"] in desc and (m.get("make") or "")[:6] in desc:
+            return m
+    for m in monitors:
+        if name and m.get("name") == name:
+            return m
+    return None
+
+
+def target_geometry(win, mon):
+    """Absolute position for a floating window on `mon`, kept reachable if the monitor shrank."""
+    size = win.get("size") or [800, 600]
+    rel = win.get("rel") or [40, 40]
+    if not mon:
+        return list(win.get("at") or rel), list(size)
+    mx, my, mw, mh = monitor_box(mon)
+    w, h = min(size[0], mw) if mw else size[0], min(size[1], mh) if mh else size[1]
+    x = min(max(rel[0], 80 - w), max(mw - 80, 0)) if mw else rel[0]
+    y = min(max(rel[1], 0), max(mh - 80, 0)) if mh else rel[1]
+    return [mx + x, my + y], [w, h]
+
+
+def exec_rules(win, mon, cfg):
+    """Lua table for hl.dsp.exec_cmd: Hyprland applies it to the first window the process opens."""
+    rules = [f'workspace = {lua_str(workspace_selector(win["workspace"]) + " silent")}', "no_initial_focus = true"]
+    if win.get("floating"):
+        (x, y), (w, h) = target_geometry(win, mon)
+        mx, my = (monitor_box(mon)[0], monitor_box(mon)[1]) if mon else (0, 0)
+        rules += ["float = true", f"size = {{ {w}, {h} }}", f"move = {{ {x - mx}, {y - my} }}"]
+    else:
+        rules.append("tile = true")
+    return "{ " + ", ".join(rules) + " }"
+
+
+def placement_dispatches(win, client, monitors, workspaces, cfg, created_workspaces=()):
+    """Dispatchers that bring one freshly opened window to its saved place. Only what differs."""
+    addr = f'window = "address:{client["address"]}"'
+    out = []
+    selector = workspace_selector(win["workspace"])
+    here = str((client.get("workspace") or {}).get("name"))
+    mon = map_monitor(win, monitors)
+    if here != str(win["workspace"]["name"]):
+        out.append(f'hl.dsp.window.move({{ workspace = {lua_str(selector)}, follow = false, {addr} }})')
+    ws_now = next((w for w in workspaces if str(w.get("name")) == str(win["workspace"]["name"])), None)
+    if (cfg["restore"]["move_workspaces"] and mon and ws_now and ws_now.get("monitor") != mon.get("name")
+            and str(win["workspace"]["name"]) in created_workspaces
+            and not any((m.get("activeWorkspace") or {}).get("name") == ws_now.get("name") for m in monitors)):
+        out.append(f'hl.dsp.workspace.move({{ workspace = {lua_str(selector)}, monitor = {lua_str(mon["name"])} }})')
+    elif ws_now and not (mon and ws_now.get("monitor") == mon.get("name")):
+        # the workspace lives on another monitor (saved one unplugged, or it holds your windows): place there
+        mon = next((m for m in monitors if m.get("name") == ws_now.get("monitor")), mon)
+    want_fs = int(win.get("fullscreen") or 0) if cfg["restore"]["restore_fullscreen"] else 0
+    have_fs = int(client.get("fullscreen") or 0)
+    if have_fs and not want_fs:
+        # "unset" only acts when the mode matches the one the window is in
+        mode = "maximized" if have_fs == 1 else "fullscreen"
+        out.append(f'hl.dsp.window.fullscreen({{ mode = "{mode}", action = "unset", {addr} }})')
+        client = dict(client, fullscreen=0, size=None)  # geometry below is applied once it is windowed again
+    floating = bool(win.get("floating"))
+    if bool(client.get("floating")) != floating:
+        out.append(f'hl.dsp.window.float({{ action = "{"enable" if floating else "disable"}", {addr} }})')
+    if floating and not want_fs:
+        (x, y), (w, h) = target_geometry(win, mon)
+        if list(client.get("size") or []) != [w, h]:
+            out.append(f'hl.dsp.window.resize({{ x = {w}, y = {h}, {addr} }})')
+        if list(client.get("at") or []) != [x, y] or list(client.get("size") or []) != [w, h]:
+            out.append(f'hl.dsp.window.move({{ x = {x}, y = {y}, {addr} }})')
+        if win.get("pinned") and not client.get("pinned"):
+            out.append(f'hl.dsp.window.pin({{ action = "enable", {addr} }})')
+    if want_fs and have_fs != want_fs:
+        mode = "maximized" if want_fs == 1 else "fullscreen"
+        out.append(f'hl.dsp.window.fullscreen({{ mode = "{mode}", action = "set", {addr} }})')
+    return out
+
+
+class Restorer:
+    """Launches a plan and puts every window that appears because of it in its place."""
+
+    POLL = 0.2
+    SETTLE = 1.5  # windows of one multi-window app: wait this long for real titles before pairing
+    SPLASH = 3.0  # a window of our program with another class: wait this long for the real one
+    STAGGER = 0.15
+
+    def __init__(self, hypr, proc, cfg, entries, log=print, clock=time.monotonic, sleep=time.sleep, verbose=False):
+        self.hypr, self.proc, self.cfg, self.log, self.verbose = hypr, proc, cfg, log, verbose
+        self.clock, self.sleep = clock, sleep
+        self.slots = [e for e in entries if e["action"] == "launch"]
+        self.run_id = f"{os.getpid()}-{int(time.time())}"
+        self.first_seen = {}
+        self.claimed = {}   # address -> slot index
+        self.verified = set()
+
+    def run(self):
+        if not self.slots:
+            return {"placed": [], "missing": [], "failed": []}
+        clients = self.hypr.clients()
+        self.baseline = {c["address"] for c in clients}  # never touched
+        self.monitors = self.hypr.monitors()
+        self.ws_before = {str(w.get("name")) for w in self.hypr.workspaces() if w.get("windows")}
+        focus_before = self.hypr.active_window().get("address")
+        failed = []
+        for e in self.slots:
+            if not e["lead"]:
+                continue
+            marker = f"export REKINDLE_SLOT={self.run_id}:{e['index']}; "
+            rules = exec_rules(e["win"], map_monitor(e["win"], self.monitors), self.cfg)
+            expr = f"hl.dsp.exec_cmd({lua_str(marker + e['command'])}, {rules})"
+            ok, reply = self.hypr.dispatch(expr)
+            if self.verbose:
+                self.log(f"    {expr} -> {reply}")
+            if not ok and "config provider" in reply:
+                raise HyprError("this Hyprland is not running a Lua config (hyprland.lua): "
+                                "restore needs its hl.dsp dispatchers")
+            if not ok:
+                failed.append((e, reply))
+                self.log(f"  launch failed: {label(e['win'])}: {reply}")
+                for other in self.slots:
+                    if other["group"] == e["group"]:
+                        other["done"] = "failed"
+            else:
+                self.log(f"  launched {label(e['win'])}")
+            self.sleep(self.STAGGER)  # keeps the launch order, which is what a tiled layout grows from
+            self.poll()
+        deadline = self.clock() + float(self.cfg["restore"]["timeout"])
+        while self.clock() < deadline and not self.finished():
+            self.sleep(self.POLL)
+            self.poll()
+        if self.claimed:   # one more look: some apps resize or re-float themselves right after mapping
+            self.sleep(0.4)
+            self.poll(final=True)
+        if self.cfg["restore"]["keep_focus"] and focus_before:
+            now = self.hypr.active_window().get("address")
+            if now != focus_before and now in self.claimed:
+                expr = f'hl.dsp.focus({{ window = "address:{focus_before}" }})'
+                ok, reply = self.hypr.dispatch(expr)
+                if self.verbose:
+                    self.log(f"    {expr} -> {reply}")
+        placed = [e for e in self.slots if e.get("done") == "placed"]
+        missing = [e for e in self.slots if not e.get("done")]
+        return {"placed": placed, "missing": missing, "failed": [e for e, _ in failed]}
+
+    def finished(self):
+        return all(e.get("done") for e in self.slots) and all(a in self.verified for a in self.claimed)
+
+    def poll(self, final=False):
+        try:
+            clients = self.hypr.clients()
+        except HyprError:
+            return
+        now = self.clock()
+        fresh = [c for c in clients if c["address"] not in self.baseline and c.get("mapped", True) and c.get("class")]
+        for c in fresh:
+            self.first_seen.setdefault(c["address"], now)
+        for c in fresh:
+            addr = c["address"]
+            if addr in self.claimed:
+                slot = self.slots[self.claimed[addr]]
+                if addr not in self.verified and (final or now - self.first_seen[addr] >= 0.6):
+                    self.place(slot, c)
+                    self.verified.add(addr)
+                continue
+            slot_i = self.pick_slot(c, now - self.first_seen[addr])
+            if slot_i is None:
+                continue
+            self.claimed[addr] = slot_i
+            slot = self.slots[slot_i]
+            slot["done"] = "placed"
+            slot["address"] = addr
+            self.place(slot, c)
+            self.log(f"  placed   {label(slot['win'])} -> workspace {slot['win']['workspace']['name']}")
+
+    def pick_slot(self, client, age):
+        """The open slot this new window belongs to: by launch marker, else class; best score wins."""
+        open_slots = [(i, e) for i, e in enumerate(self.slots) if not e.get("done")]
+        if not open_slots:
+            return None
+        marker = self.proc.environ(client.get("pid") or 0).get("REKINDLE_SLOT", "")
+        group = None
+        if marker.startswith(self.run_id + ":"):
+            group = next((e["group"] for e in self.slots if str(e["index"]) == marker.split(":", 1)[1]), None)
+        same_class = [(i, e) for i, e in open_slots if classes_of(e["win"]) & classes_of(client)]
+        if group:
+            pool = [(i, e) for i, e in same_class if e["group"] == group]
+            if not pool:
+                if age < self.SPLASH:
+                    return None  # a splash screen or dialog of our program: wait for its real window
+                pool = [(i, e) for i, e in open_slots if e["group"] == group]
+        else:
+            pool = same_class
+        if not pool:
+            return None
+        live_cwd = None
+        if any(e["win"].get("term") for _, e in pool):
+            term = describe_terminal(self.proc, client.get("pid") or 0, self.cfg)
+            live_cwd = term.get("cwd") if term else None
+        best_i, best = max(pool, key=lambda p: (match_score(p[1]["win"], client, live_cwd), -p[0]))
+        one_app = len({e["group"] for _, e in pool}) == 1
+        if one_app and len(pool) > 1 and age < self.SETTLE:
+            titles = {e["win"].get("title") for _, e in pool}
+            if len(titles) > 1 and best["win"].get("title") != client.get("title"):
+                return None  # a browser's windows get their real titles a moment after they map
+        return best_i
+
+    def place(self, slot, client):
+        try:
+            workspaces = self.hypr.workspaces()
+            monitors = self.hypr.monitors()
+        except HyprError:
+            return
+        created = {str(w.get("name")) for w in workspaces} - self.ws_before
+        for expr in placement_dispatches(slot["win"], client, monitors, workspaces, self.cfg, created):
+            ok, reply = self.hypr.dispatch(expr)
+            if not ok or self.verbose:
+                self.log(f"    {expr} -> {reply}")
+
+
+# --------------------------------------------------------------------------- output
+
+def label(win):
+    """Short human name of a saved window: class plus what makes it this one."""
+    name = win.get("class") or win.get("initial_class") or "?"
+    term = win.get("term")
+    if term:
+        bits = []
+        if term.get("cwd"):
+            bits.append(tilde(term["cwd"]))
+        mux = term.get("mux") or {}
+        if mux.get("session"):
+            bits.append(f"{mux['type']}:{mux['session']}")
+        elif term.get("fg"):
+            bits.append(" ".join(term["fg"])[:40])
+        return f"{name} {' '.join(bits)}".strip()
+    return name
+
+
+def tilde(path):
+    home = str(Path.home())
+    return "~" + path[len(home):] if path == home or path.startswith(home + "/") else path
+
+
+def ago(ts):
+    secs = max(0, int(time.time() - (ts or 0)))
+    for size, unit in ((86400, "d"), (3600, "h"), (60, "min")):
+        if secs >= size:
+            return f"{secs // size} {unit} ago"
+    return "just now"
+
+
+def print_plan(snap, entries, out=print):
+    out(f"snapshot {snap.get('_id') or snap.get('name') or '?'}  saved {ago(snap.get('saved_at'))}"
+        f"  ({len(snap['windows'])} windows)")
+    for e in entries:
+        w = e["win"]
+        state = "float" if w.get("floating") else "tiled"
+        if w.get("fullscreen"):
+            state += "+fs"
+        extra = e["command"] if e["action"] == "launch" and e["lead"] else \
+            ("(opened by the same app)" if e["action"] == "launch" else e["reason"] or "")
+        out(f"  {e['action']:<8} {str(w['workspace']['name']):<14} {str(w.get('monitor') or '-'):<10} "
+            f"{state:<9} {label(w)[:44]:<44}  {extra}")
+    c = plan_counts(entries)
+    out(f"{c['launch']} to restore, {c['running']} already open, {c['skip']} skipped")
+
+
+def preview_lines(entries, limit=8):
+    todo = [e for e in entries if e["action"] == "launch"]
+    lines = [f"{e['win']['workspace']['name']} · {label(e['win'])}" for e in todo[:limit]]
+    if len(todo) > limit:
+        lines.append(f"+ {len(todo) - limit} more")
+    return lines
+
+
+def notify(summary, body="", wait_action=None, timeout_ms=None, urgency="normal"):
+    """Desktop notification. With wait_action, blocks until it is clicked or closed and returns the action key."""
+    import shutil
+    import subprocess
+    if not shutil.which("notify-send"):
+        return None
+    cmd = ["notify-send", "-a", "rekindle", "-u", urgency, "-h", "string:x-dunst-stack-tag:rekindle",
+           "-h", "string:x-canonical-private-synchronous:rekindle"]
+    if timeout_ms is not None:
+        cmd += ["-t", str(int(timeout_ms))]
+    if wait_action:
+        cmd += [f"--action=default={wait_action}"]
+    cmd += [summary, body]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True)
+    except OSError:
+        return None
+    if res.returncode != 0:
+        return None
+    return res.stdout.strip() if wait_action else ""
+
+
+# --------------------------------------------------------------------------- commands
+
+def connect():
+    try:
+        return Hypr()
+    except HyprError as e:
+        die(str(e))
+
+
+def live_cwd_fn(proc, cfg):
+    def fn(client):
+        if not terminal_spec(client.get("initialClass") or client.get("class") or "", cfg):
+            return None
+        term = describe_terminal(proc, client.get("pid") or 0, cfg)
+        return term.get("cwd") if term else None
+    return fn
+
+
+def restorable(snap, cfg):
+    return [w for w in snap["windows"] if not skip_reason(w, cfg)]
+
+
+def cmd_save(args):
+    cfg = load_config(strict=not args.auto)
+    try:
+        hypr = Hypr()
+    except HyprError as e:
+        if args.auto:
+            return 0  # timer fired on a TTY without Hyprland: nothing to save
+        die(str(e))
+    proc = Proc()
+    store = Store()
+    try:
+        snap = take_snapshot(hypr, proc, cfg, name=args.name)
+    except HyprError as e:
+        die(str(e))
+    if args.name:
+        path = store.save_named(args.name, snap)
+        print(f"saved {args.name}: {len(snap['windows'])} windows, {len(restorable(snap, cfg))} restorable -> {path}")
+        return 0
+    if not restorable(snap, cfg):
+        if not args.auto:
+            print("nothing restorable is open: not saved")
+        return 0
+    path, what = store.save_auto(snap, cfg)
+    if not args.auto:
+        print(f"{what} {path.stem}: {len(snap['windows'])} windows, {len(restorable(snap, cfg))} restorable")
+    return 0
+
+
+def load_for(args, hypr, store):
+    snap = store.resolve(args.name, hypr.signature)
+    if not snap:
+        die(f"no snapshot {args.name!r}" if args.name else "no snapshot yet: run `rekindle save` first")
+    return snap
+
+
+def cmd_restore(args):
+    cfg = load_config()
+    if args.timeout is not None:
+        cfg["restore"]["timeout"] = args.timeout
+    hypr, proc, store = connect(), Proc(), Store()
+    snap = load_for(args, hypr, store)
+    entries = build_plan(snap, hypr.clients(), cfg, live_cwd_fn(proc, cfg))
+    if args.dry_run:
+        print_plan(snap, entries)
+        return 0
+    return run_restore(hypr, proc, cfg, snap, entries, args.notify, args.verbose)
+
+
+def run_restore(hypr, proc, cfg, snap, entries, notify_user=False, verbose=False):
+    count = plan_counts(entries)["launch"]
+    if not count:
+        print("nothing to restore: everything from that session is open (or skipped)")
+        if notify_user:
+            notify("Nothing to restore", "Everything from the last session is already open.", timeout_ms=4000)
+        return 0
+    import fcntl
+    store = Store()
+    store._ensure()
+    lock = open(store.root / "restore.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        die("another restore is running")
+    print(f"restoring {count} window{'s' if count != 1 else ''} from {snap.get('_id') or snap.get('name')}")
+    if notify_user:
+        notify(f"Restoring {count} app{'s' if count != 1 else ''}…", "\n".join(preview_lines(entries)), timeout_ms=5000)
+    result = Restorer(hypr, proc, cfg, entries, verbose=verbose).run()
+    placed, missing = len(result["placed"]), result["missing"] + result["failed"]
+    print(f"{placed} of {count} back in place")
+    for e in missing:
+        print(f"  not back: {label(e['win'])} (workspace {e['win']['workspace']['name']})")
+    if notify_user:
+        body = "\n".join(f"not back: {label(e['win'])}" for e in missing[:6])
+        notify(f"Session restored: {placed} of {count}", body, timeout_ms=6000 if not missing else 12000)
+    return 0 if not missing else 3
+
+
+def cmd_offer(args):
+    """One notification after Hyprland starts; the session comes back only if it is clicked."""
+    cfg = load_config()
+    try:
+        hypr = Hypr()
+    except HyprError:
+        return 0
+    store, proc = Store(), Proc()
+    store._ensure()
+    marker = store.root / "offered"
+    if not args.force and marker.exists() and marker.read_text().strip() == hypr.signature:
+        return 0  # once per Hyprland start, however often the unit is restarted
+    if not args.force:
+        time.sleep(max(0, float(cfg["offer"]["delay"])))  # let the autostart open its own apps first
+    previous = [s for s in store.autos() if s.get("instance") != hypr.signature]
+    if not previous:
+        marker.write_text(hypr.signature + "\n")
+        return 0
+    snap = previous[0]
+    entries = build_plan(snap, hypr.clients(), cfg, live_cwd_fn(proc, cfg), at_start=True)
+    count = plan_counts(entries)["launch"]
+    if not count:
+        marker.write_text(hypr.signature + "\n")
+        return 0
+    body = "\n".join(preview_lines(entries) + [f"saved {ago(snap.get('saved_at'))} · click to restore"])
+    timeout = float(cfg["offer"]["timeout"])
+    answer = None
+    for _ in range(30):  # the notification daemon may still be starting
+        answer = notify(f"Restore last session? ({count} app{'s' if count != 1 else ''})", body,
+                        wait_action="Restore", timeout_ms=timeout * 1000)
+        if answer is not None:
+            break
+        time.sleep(1)
+    marker.write_text(hypr.signature + "\n")
+    if answer != "default":
+        return 0
+    entries = build_plan(snap, hypr.clients(), cfg, live_cwd_fn(proc, cfg), at_start=True)
+    return run_restore(hypr, proc, cfg, snap, entries, notify_user=True)
+
+
+def cmd_list(args):
+    cfg = load_config(strict=False)
+    store = Store()
+    try:
+        current = Hypr().signature
+    except HyprError:
+        current = None
+    last = store.resolve(None, current)
+    rows = []
+    for name in store.names():
+        snap = store._read(store.named / f"{name}.json")
+        if snap:
+            rows.append((name, snap, "named"))
+    for snap in store.autos():
+        tag = "this session" if snap.get("instance") == current else "earlier session"
+        if last and snap["_id"] == last["_id"]:
+            tag += "  <- restore default"
+        rows.append((snap["_id"], snap, tag))
+    if not rows:
+        print("no snapshots yet: `rekindle save` takes one")
+        return 0
+    for name, snap, tag in rows:
+        print(f"{name:<28} {ago(snap.get('saved_at')):<12} {len(restorable(snap, cfg)):>2} apps "
+              f"({len(snap['windows'])} windows)  {tag}")
+    return 0
+
+
+def cmd_show(args):
+    cfg = load_config(strict=False)
+    store = Store()
+    try:
+        hypr = Hypr()
+        clients, sig = hypr.clients(), hypr.signature
+    except HyprError:
+        clients, sig = [], None
+    snap = store.resolve(args.name, sig)
+    if not snap:
+        die(f"no snapshot {args.name!r}" if args.name else "no snapshot yet")
+    if args.json:
+        print(json.dumps({k: v for k, v in snap.items() if not k.startswith("_")}, indent=1))
+        return 0
+    print_plan(snap, build_plan(snap, clients, cfg, live_cwd_fn(Proc(), cfg)))
+    return 0
+
+
+def cmd_delete(args):
+    if not Store().delete(args.name):
+        die(f"no snapshot {args.name!r}")
+    print(f"deleted {args.name}")
+    return 0
+
+
+class Args:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv == ["save", "--auto"]:  # the timer's call, every few minutes: skip argparse
+        try:
+            return cmd_save(Args(name=None, auto=True)) or 0
+        except HyprError as e:
+            die(str(e))
+    import argparse
+    p = argparse.ArgumentParser(prog="rekindle", description="Session snapshot + restore for Hyprland.")
+    p.add_argument("--version", action="version", version=f"rekindle {VERSION}")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("save", help="snapshot the open windows (no NAME = a rotating autosave)")
+    s.add_argument("name", nargs="?")
+    s.add_argument("--auto", action="store_true", help="quiet mode for the timer")
+    s.set_defaults(fn=cmd_save)
+
+    s = sub.add_parser("restore", help="reopen what is missing and put it back in place")
+    s.add_argument("name", nargs="?", help="named snapshot, autosave id, 'latest', or nothing = last session")
+    s.add_argument("--dry-run", "-n", action="store_true", help="show the plan, change nothing")
+    s.add_argument("--notify", action="store_true", help="report through desktop notifications (for binds)")
+    s.add_argument("--timeout", type=float, help="seconds to wait for windows to appear")
+    s.add_argument("--verbose", "-v", action="store_true", help="print every dispatcher sent to Hyprland")
+    s.set_defaults(fn=cmd_restore)
+
+    s = sub.add_parser("offer", help="ask once per Hyprland start whether to restore the last session")
+    s.add_argument("--force", action="store_true", help="ask again, without the start-up delay")
+    s.set_defaults(fn=cmd_offer)
+
+    s = sub.add_parser("list", help="list snapshots")
+    s.set_defaults(fn=cmd_list)
+
+    s = sub.add_parser("show", help="show a snapshot and what a restore would do with it right now")
+    s.add_argument("name", nargs="?")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_show)
+
+    s = sub.add_parser("delete", help="delete a snapshot")
+    s.add_argument("name")
+    s.set_defaults(fn=cmd_delete)
+
+    args = p.parse_args(argv)
+    try:
+        return args.fn(args) or 0
+    except HyprError as e:
+        die(str(e))
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

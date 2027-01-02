@@ -1,0 +1,64 @@
+#!/bin/bash
+# Reset the Logitech Lightspeed receiver if the G305 did not connect.
+# A USB authorize cycle has the same effect as unplugging and re-plugging
+# the receiver: hid-logitech-dj re-initializes the receiver and the mouse
+# can connect again.
+# The udev rule starts this script as soon as the receiver appears.
+# The mouse links about 0.5 s after the receiver, so a short grace period
+# is enough. At most one reset per boot (stamp file).
+set -u
+
+STAMP=/run/logitech-receiver-reset.done
+
+log() {
+    logger -t logitech-receiver-reset "$@"
+}
+
+g305_present() {
+    compgen -G '/sys/bus/hid/devices/*:046D:4074.*' >/dev/null
+}
+
+wait_for_g305() {
+    local tries="$1"
+    local _
+    for _ in $(seq 1 "$tries"); do
+        g305_present && return 0
+        sleep 0.1
+    done
+    return 1
+}
+
+# Already handled in this boot (the reset re-adds the receiver and
+# triggers the udev rule again).
+[ -e "$STAMP" ] && exit 0
+
+# Give the receiver a short moment to link the paired mouse.
+wait_for_g305 10 && exit 0
+
+for dev in /sys/bus/usb/devices/*; do
+    [ -f "$dev/idVendor" ] || continue
+    [ -f "$dev/idProduct" ] || continue
+    [ "$(cat "$dev/idVendor" 2>/dev/null)" = "046d" ] || continue
+    [ "$(cat "$dev/idProduct" 2>/dev/null)" = "c53f" ] || continue
+
+    if [ ! -w "$dev/authorized" ]; then
+        log "cannot write $(basename "$dev")/authorized; run as root"
+        exit 0
+    fi
+
+    touch "$STAMP" 2>/dev/null || true
+    log "G305 missing; resetting receiver $(basename "$dev")"
+    echo 0 > "$dev/authorized" || exit 0
+    sleep 0.2
+    echo 1 > "$dev/authorized" || exit 0
+
+    if wait_for_g305 20; then
+        log "G305 connected after receiver reset"
+    else
+        log "G305 still missing after receiver reset"
+    fi
+    exit 0
+done
+
+log "Logitech Lightspeed receiver not found"
+exit 0

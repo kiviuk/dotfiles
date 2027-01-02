@@ -1,0 +1,43 @@
+#!/bin/bash
+# Install the Logitech receiver reset service and its udev trigger.
+# Run as: sudo bash /home/mobe/.local/bin/install-logitech-receiver-reset
+set -eu
+
+SCRIPT_SRC=/home/mobe/.local/bin/logitech-receiver-reset
+UNIT_SRC=/home/mobe/.local/share/logitech-receiver-reset/logitech-receiver-reset.service
+RULE_SRC=/home/mobe/.local/share/logitech-receiver-reset/90-logitech-receiver-reset.rules
+
+UNIT_NAME=logitech-receiver-reset.service
+RULE_NAME=90-logitech-receiver-reset.rules
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Root is required. Run: sudo bash $0" >&2
+    exit 1
+fi
+
+for f in "$SCRIPT_SRC" "$UNIT_SRC" "$RULE_SRC"; do
+    [ -f "$f" ] || { echo "Missing $f" >&2; exit 1; }
+done
+
+# Drop the old boot-time enablement; udev starts the service now.
+systemctl disable "$UNIT_NAME" >/dev/null 2>&1 || true
+
+install -m755 "$SCRIPT_SRC" /usr/local/bin/logitech-receiver-reset
+install -m644 "$UNIT_SRC" "/etc/systemd/system/$UNIT_NAME"
+install -m644 "$RULE_SRC" "/etc/udev/rules.d/$RULE_NAME"
+
+systemctl daemon-reload
+udevadm control --reload-rules
+
+# Exercise the rule for the receiver that is plugged in now.
+udevadm trigger --action=add --subsystem-match=usb \
+    --attr-match=idVendor=046d --attr-match=idProduct=c53f
+udevadm settle
+sleep 1
+
+echo
+echo "Installed logitech-receiver-reset (udev-triggered):"
+echo "  service enabled at boot: $(systemctl is-enabled "$UNIT_NAME" 2>/dev/null || echo no)"
+echo "  last result: $(systemctl show --property=Result --value "$UNIT_NAME")"
+echo
+systemctl status --no-pager --lines=3 "$UNIT_NAME" || true

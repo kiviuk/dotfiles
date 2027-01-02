@@ -1,0 +1,15 @@
+   #!/bin/sh
+   set -eu
+
+   PIAGENT_BIN="/home/piagent/.pi-bolt/pi-bolt-linux-x64-jit/pi"
+
+   if [ "$(id -un)" = "piagent" ]; then
+     exec "$PIAGENT_BIN" "$@"
+   fi
+
+   dir="$PWD"
+   case "$dir" in
+     /home/mobe*) dir="/home/piagent" ;;
+   esac
+
+   exec sudo -n -u piagent -H -D "$dir" "$PIAGENT_BIN" "$@"

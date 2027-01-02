@@ -1,0 +1,41 @@
+#!/bin/bash
+# Attach to the most recently used main tmux session.
+# Never attach a normal terminal to the Quick Terminal session.
+# Start a new session when no main tmux session exists.
+set -u
+
+TMUX_BIN=/usr/bin/tmux
+QUICK_SESSION=quick-terminal
+MAIN_SESSION_FILE="$HOME/.local/share/tmux/resurrect/main-session"
+
+if ! "$TMUX_BIN" list-sessions >/dev/null 2>&1; then
+    exec "$TMUX_BIN" new-session
+fi
+
+# Prefer the session of the most recently active normal client.
+target=$("$TMUX_BIN" list-clients -F '#{client_activity}:#{session_name}' 2>/dev/null |
+    awk -F: -v q="$QUICK_SESSION" '$2 != "" && $2 != q' |
+    sort -t: -k1,1nr |
+    awk -F: 'NR == 1 { print $2 }')
+
+# Otherwise use the main session recorded by the resurrect save hook.
+if [[ -z "$target" && -r "$MAIN_SESSION_FILE" ]]; then
+    recorded=""
+    IFS= read -r recorded < "$MAIN_SESSION_FILE"
+    if [[ -n "$recorded" ]] && "$TMUX_BIN" has-session -t "=$recorded" 2>/dev/null; then
+        target="$recorded"
+    fi
+fi
+
+# Otherwise use the most recently active session except Quick Terminal.
+if [[ -z "$target" ]]; then
+    target=$("$TMUX_BIN" list-sessions -F '#{session_activity}:#{session_name}' 2>/dev/null |
+        awk -F: -v q="$QUICK_SESSION" '$2 != "" && $2 != q' |
+        sort -t: -k1,1nr |
+        awk -F: 'NR == 1 { print $2 }')
+fi
+
+if [[ -n "$target" ]]; then
+    exec "$TMUX_BIN" attach-session -t "=$target"
+fi
+exec "$TMUX_BIN" new-session
