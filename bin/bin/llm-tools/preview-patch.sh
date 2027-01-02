@@ -1,28 +1,50 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -eq 1 && ( "$1" == "-h" || "$1" == "--help" ) ]]; then
-    printf 'usage: %s <patch-file>\n' "$0"
+usage() {
+    printf 'usage: %s [--apply] <patch-file>\n' "$0"
     printf 'Open the patch in the interactive DiffBandit TUI from the current Git repository.\n'
-    exit 0
-fi
+    printf 'Use --apply to apply the patch to the working tree instead.\n'
+}
 
-if [[ $# -ne 1 ]]; then
-    printf 'usage: %s <patch-file>\n' "$0" >&2
+do_apply=0
+patch_arg=""
+for arg in "$@"; do
+    case "$arg" in
+        --apply)
+            do_apply=1
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        --*)
+            printf 'unknown option: %s\n' "$arg" >&2
+            usage >&2
+            exit 2
+            ;;
+        *)
+            if [[ -n "$patch_arg" ]]; then
+                printf 'only one patch file is allowed\n' >&2
+                usage >&2
+                exit 2
+            fi
+            patch_arg=$arg
+            ;;
+    esac
+done
+
+if [[ -z "$patch_arg" ]]; then
+    usage >&2
     exit 2
 fi
 
-if [[ ! -f "$1" ]]; then
-    printf 'patch file not found: %s\n' "$1" >&2
+if [[ ! -f "$patch_arg" ]]; then
+    printf 'patch file not found: %s\n' "$patch_arg" >&2
     exit 1
 fi
 
-patch_path=$(realpath -- "$1")
-
-if ! command -v diffbandit >/dev/null 2>&1; then
-    printf 'diffbandit is not installed\n' >&2
-    exit 1
-fi
+patch_path=$(realpath -- "$patch_arg")
 
 if ! repo=$(git rev-parse --show-toplevel 2>/dev/null); then
     if [[ -n "${HOME:-}" ]] && git -C "$HOME/dotfiles" rev-parse --show-toplevel >/dev/null 2>&1; then
@@ -31,6 +53,21 @@ if ! repo=$(git rev-parse --show-toplevel 2>/dev/null); then
         printf 'not inside a Git repository: %s\n' "$PWD" >&2
         exit 1
     fi
+fi
+
+if (( do_apply )); then
+    if ! git -C "$repo" apply --check "$patch_path"; then
+        printf 'patch does not apply to working tree: %s\n' "$patch_path" >&2
+        exit 1
+    fi
+    git -C "$repo" apply "$patch_path"
+    printf 'Applied patch: %s\n' "$patch_path"
+    exit 0
+fi
+
+if ! command -v diffbandit >/dev/null 2>&1; then
+    printf 'diffbandit is not installed\n' >&2
+    exit 1
 fi
 
 preview_index="${XDG_RUNTIME_DIR:-/tmp}/diffbandit-preview.index"

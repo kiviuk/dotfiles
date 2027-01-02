@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Wrapper for gist-update.scala to enable direct execution with arguments
+exec scala-cli run "$(dirname "$0")/bin/gist-update.scala" -- "$@"

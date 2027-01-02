@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Wrapper for gist-sync.scala to enable direct execution with arguments
+
+if [[ $# -eq 1 && ( "$1" == "--help" || "$1" == "-h" ) ]]; then
+  cat <<'HELP'
+Usage:
+  gist-sync                                      # open the interactive menu
+  gist-sync --new --markdown FILE [options]
+  gist-sync --update GIST_URL_OR_ID [options]
+
+Create a new Gist or update an existing one with Markdown and image files.
+For an existing Gist, omit --markdown to keep and update its current Markdown.
+The script clones the Gist temporarily and pushes the Markdown and image
+changes together; the temporary working copy is cleaned up automatically.
+
+Options:
+  --new                         Create a private Gist (default)
+  --update URL_OR_ID            Update an existing Gist
+  --markdown FILE               Markdown to publish or replace. Required for
+                                --new; optional for --update.
+  --markdown-name NAME          Target Markdown filename; selected
+                                automatically when the Gist has one Markdown file
+  --description TEXT            Description for a new Gist
+  --public                      Create a public Gist
+  --private                     Create a private Gist
+  --image FILE                  Add or replace an image; repeat for multiple
+                                images. Filenames must be unique. For updates,
+                                a same-named existing image link is updated in
+                                place when possible.
+  --replace IMAGE=SNIPPET        Replace an exact Markdown snippet or URL with
+                                that image's embed; repeat as needed. IMAGE is
+                                the local filename. Without it, a matching
+                                {{image:filename}} marker is replaced, or an
+                                embed is appended.
+  --docsi                       Also print a Docsify link
+  --help, -h                    Show this help
+
+Placement: put {{image:filename}} on its own line in the Markdown where the
+image should appear. The script replaces that marker. If there is no marker or
+--replace snippet, it appends the image embed to the end of the Markdown.
+
+Examples:
+  # notes.md contains {{image:diagram.png}} at the desired position
+  gist-sync --new --markdown notes.md --image diagram.png
+  gist-sync --new --markdown notes.md --image diagram.png --image chart.png
+  gist-sync --update https://gist.github.com/user/id --image diagram.png
+  gist-sync --update https://gist.github.com/user/id --markdown updated-notes.md --markdown-name notes.md --image diagram.png
+
+Configuration:
+  GitHub token: /Users/mobe/Tokens/GITHUB-TOKEN.txt
+  The token must have Gists: write permission. Git must be installed.
+HELP
+  exit 0
+fi
+
+exec scala-cli run "$(dirname "$0")/bin/gist-sync.scala" -- "$@"
