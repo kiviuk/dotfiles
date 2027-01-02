@@ -109,7 +109,7 @@ piagent() {
   # mode 0700. Starting Pi there would fail. This maps the directory to 
   # piagent's home instead.
   [[ "$dir" == /home/mobe* ]] && dir="/home/piagent"
-  sudo -u piagent -H -D "$dir" /opt/pi-bolt/pi "$@"
+  sudo -u piagent -H -D "$dir" /home/piagent/.pi-bolt/pi-bolt-linux-x64-jit/pi "$@"
 }
 
 pia() {
@@ -310,7 +310,7 @@ pvtg_workitem_worktree() {
         '. + {worktree_path: $worktree_path, base_ref: "origin/main"}'
 }
 
-alias pup='command pi update && pi update --extensions && pi-bolt update && pi-bolt update --extensions && pi-bolt compile'
+alias pup='pia update --all && pia compile'
 alias pic='pia -c'
 alias pio='pia -p'
 
