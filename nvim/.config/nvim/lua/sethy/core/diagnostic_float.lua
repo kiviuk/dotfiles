@@ -215,6 +215,10 @@ function M.show_line_diagnostics()
     return bufnr, win, true
 end
 
+function M.ask_agentic_about_diagnostics(bufnr, row, diagnostics)
+    open_agentic_request(make_agentic_prompt(bufnr, row, diagnostics))
+end
+
 function M.show_line_diagnostics_or_hover()
     local _, _, has_diagnostics = M.show_line_diagnostics()
     if not has_diagnostics then

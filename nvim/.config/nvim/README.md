@@ -295,7 +295,7 @@ Press `Space`, `y`, `y` in Normal mode to copy the current line. In Visual mode 
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>k` (`Space` + `k`) | normal | Copy the last Snacks notification and recent `:messages` history to the clipboard; each part is included when present |
+| `K` (`Shift` + `k`) | normal | Open one floating window with line diagnostics, LSP hover, Snacks notification history, and recent `:messages`; press `y` to copy all text |
 
 ### Command History
 
@@ -430,13 +430,12 @@ The first save creates a named session in MiniSessions' global session directory
 | `gt` | normal | Go to type definition |
 | `gra` | normal/visual | Open the Neovim LSP code-action menu |
 | `gR` | normal | Show references (Telescope) |
-| `K` | normal; diagnostic on cursor line | Open the diagnostic popup (diagnostics take priority over hover) |
-| `K` | normal; no diagnostic on cursor line | Show LSP hover information |
-| `y` | normal; diagnostic popup | Copy popup contents to the clipboard |
-| `a` | normal; diagnostic popup, prompt empty, Pi ready | Send diagnostic details and nearby code to Agentic; display the response in chat |
-| `a` | normal; diagnostic popup, unsent Agentic draft exists | Preserve the draft and ask you to clear or send it before retrying |
-| `a` | normal; diagnostic popup, Pi initializing | Leave the request prefilled for submission when ready |
-| `q` / `<Esc>` | normal; diagnostic popup | Close the popup and return to the source buffer |
+| `K` | normal | Open one message popup with line diagnostics, LSP hover, Snacks notification history, and recent `:messages` |
+| `y` | normal; message popup | Copy all popup text to the clipboard |
+| `a` | normal; message popup, diagnostic on cursor line | Send diagnostic details and nearby code to Agentic; display the response in chat |
+| `a` | normal; message popup, unsent Agentic draft exists | Preserve the draft and ask you to clear or send it before retrying |
+| `a` | normal; message popup, Pi initializing | Leave the request prefilled for submission when ready |
+| `q` / `<Esc>` | normal; message popup | Close the popup and return to the source buffer |
 | `<C-a>` | insert | Trigger Blink completion, including ty auto-import suggestions |
 | `<C-h>` | insert | Signature help |
 | `<leader>yd` | normal | Copy the current line's diagnostic message(s) with absolute file path and line number |
@@ -682,13 +681,10 @@ All use `opts = { buffer = ev.buf, silent = true }` (i.e. buffer-local, silent).
 | `<leader>vct` | normal | `<Plug>(TyInferredType)` | `lspconfig.lua:51` | Review and apply a type annotation from Ty's inlay hints or hover; `.` opens a fresh review at the current cursor |
 | `<leader>rn` | normal | `vim.lsp.buf.rename` | `lspconfig.lua:52` | Smart rename symbol (affects all references) |
 | `<leader>D` | normal | `require("snacks").picker.diagnostics_buffer()` | `lspconfig.lua:57` | Show all buffer diagnostics (Snacks picker) |
-| `K` | normal; diagnostic on cursor line | `require("sethy.core.diagnostic_float").show_line_diagnostics_or_hover()` | `lspconfig.lua` | Open native-style diagnostic popup with copy and Agentic actions; diagnostics take priority over hover |
-| `K` | normal; no diagnostic on cursor line | `require("sethy.core.diagnostic_float").show_line_diagnostics_or_hover()` | `lspconfig.lua` | Show LSP hover information |
-| `y` | normal; diagnostic popup | Buffer-local copy action | `diagnostic_float.lua` | Copy popup text |
-| `a` | normal; diagnostic popup, prompt empty, Pi ready | Buffer-local ask action | `diagnostic_float.lua` | Send diagnostic metadata and surrounding excerpt; display Pi response in Agentic |
-| `a` | normal; diagnostic popup, unsent draft exists | Buffer-local ask action | `diagnostic_float.lua` | Preserve draft; ask user to clear or send it before retrying |
-| `a` | normal; diagnostic popup, Pi initializing | Buffer-local ask action | `diagnostic_float.lua` | Leave request prefilled for later submission |
-| `q` / `<Esc>` | normal; diagnostic popup | Buffer-local close action | `diagnostic_float.lua` | Close popup and return to the source buffer |
+| `K` | normal | `require("sethy.core.message_center").show()` | `keymaps.lua` | Open one message popup with line diagnostics, LSP hover, Snacks notifications, and `:messages` |
+| `y` | normal; message popup | Buffer-local copy action | `message_center.lua` | Copy all popup text |
+| `a` | normal; message popup, diagnostic on cursor line | Buffer-local ask action | `message_center.lua` | Send diagnostic metadata and surrounding excerpt to Agentic |
+| `q` / `<Esc>` | normal; message popup | Buffer-local close action | `message_center.lua` | Close popup and return to the source buffer |
 | `<C-h>` | **insert** | `vim.lsp.buf.signature_help()` | `lspconfig.lua:68` | Signature help — parameter info for a function call (insert mode) |
 
 ### General / global LSP maps

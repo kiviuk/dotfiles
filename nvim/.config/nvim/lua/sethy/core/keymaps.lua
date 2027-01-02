@@ -575,27 +575,10 @@ vim.keymap.set({ "n", "x" }, "<leader>yy", function()
     vim.notify(string.format("Copied numbered lines %d-%d", first_line, last_line), vim.log.levels.INFO)
 end, { desc = "Copy current or selected lines with source line numbers" })
 
--- Copy the last Snacks notification and recent :messages to the clipboard.
-vim.keymap.set("n", "<leader>k", function()
-    local parts = {}
-    local history = require("snacks.notifier").get_history({ reverse = true })
-    local last = history[1]
-    if last and last.msg and last.msg ~= "" then
-        parts[#parts + 1] = last.msg
-    end
-    local messages = vim.fn.trim(vim.fn.execute("1messages"))
-    if messages ~= "" then
-        parts[#parts + 1] = messages
-    end
-    if #parts == 0 then
-        vim.notify("Nothing to copy", vim.log.levels.WARN, { history = false })
-        return
-    end
-    local text = table.concat(parts, "\n")
-    vim.fn.setreg("+", text)
-    vim.fn.setreg("*", text)
-    vim.notify("copied", vim.log.levels.INFO, { history = false })
-end, { desc = "Copy last notification and :messages to clipboard" })
+-- Show all message sources in one floating window.
+vim.keymap.set("n", "K", function()
+    require("sethy.core.message_center").show()
+end, { desc = "Show diagnostics, LSP hover, notifications, and messages" })
 
 local function pick_pytests_for_symbol()
     local bufnr = vim.api.nvim_get_current_buf()

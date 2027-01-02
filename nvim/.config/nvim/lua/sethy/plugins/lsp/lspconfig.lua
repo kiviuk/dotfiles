@@ -50,11 +50,6 @@ return function()
                 -- vim.keymap.set("n", "<leader>D", "<cmd>Telescope diagnostics bufnr=0<CR>", opts)
                 vim.keymap.set("n", "<leader>D", function() require("snacks").picker.diagnostics_buffer() end, opts)
 
-                opts.desc = "Show line diagnostics, or LSP hover when none are present"
-                vim.keymap.set("n", "K", function()
-                    require("sethy.core.diagnostic_float").show_line_diagnostics_or_hover()
-                end, opts)
-
                 opts.desc = "Show signature help"
                 vim.keymap.set("i", "<C-h>", function() vim.lsp.buf.signature_help() end, opts)
             end,
