@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+:m#!/usr/bin/env bash
 # Harden piagent access for the shared Pi environment.
 #
 # This script is meant to run as root. It:
