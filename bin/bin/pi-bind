@@ -53,9 +53,8 @@ add_fstab_entry() {
   if [[ -s "$FSTAB" ]] && [[ "$(tail -c 1 "$FSTAB" | wc -l)" -eq 0 ]]; then
     printf '\n' | sudo tee -a "$FSTAB" >/dev/null
   fi
-
   # Add a tab-separated bind entry, do not block boot in case of a failure.
-  printf '%s\t%s\tnone bind, nofail 0 0\n' "$fsrc" "$fdst" |
+  printf '%s\t%s\tnone bind,nofail 0 0\n' "$fsrc" "$fdst" |
     sudo tee -a "$FSTAB" >/dev/null
   echo "Added to fstab: $src -> $dst"
 }

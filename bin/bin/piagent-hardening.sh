@@ -7,9 +7,6 @@
 #   3. Blocks SSH login for piagent.
 #   4. Removes privileged group membership and checks sudo rules.
 #
-# Copy to a root-owned path and run as root:
-#   sudo install -o root -g root -m 0700 /srv/piagent/bin/piagent-hardening.sh /root/piagent-hardening.sh
-#   sudo /root/piagent-hardening.sh
 set -euo pipefail
 
 # ---------------------------------------------------------------------------

@@ -10,6 +10,8 @@ pi-bind $HOME/Projects/helium-extensions Projects/helium-extensions
 sudo env USER=mobe $HOME/bin/pi-bind $HOME_PIAGENT/.pi/agent piagent-config
 
 # Run hardening after all bind mounts are active.
+# /home/piagent/.pi gets the immutable flag. piagent owns this directory with mode 755,
+# but the flag blocks new entries, removal, and rename operations.
 sudo bash /home/mobe/bin/piagent-hardening.sh
 
 ls -al /srv/piagent
