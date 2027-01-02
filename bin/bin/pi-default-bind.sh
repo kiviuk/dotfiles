@@ -13,12 +13,13 @@ WRITABLE_DIRS=(
 pi-bind $HOME/.local .local
 pi-bind $HOME/documents/Documents Documents
 pi-bind $HOME/dotfiles dotfiles
-pi-bind $HOME/Projects/helium-extensions Projects/helium-extensions
 pi-bind $HOME/Projects/pi Projects/pi
 pi-bind $HOME/Projects/neovim Projects/neovim    
 pi-bind $HOME/Projects/circumflex Projects/circumflex  
 pi-bind $HOME/Projects/circumflex-podcasts Projects/circumflex-podcasts  
 pi-bind $HOME/Projects/circumflex-tv Projects/circumflex-tv
+pi-bind $HOME/Projects/lazygit Projects/lazygit
+pi-bind $HOME/Projects/helium-extensions Projects/helium-extensions
 
 # Mount the piagent config directory to the shared piagent home directory.
 sudo env USER=mobe $HOME/bin/pi-bind $HOME_PIAGENT/.pi/agent piagent-config
