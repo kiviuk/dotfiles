@@ -1,5 +1,5 @@
 return function()
-    local pi_command = vim.fn.exepath("pi-bolt")
+    local pi_command = vim.fn.exepath("~/.local/bin/piagent")
     local provider_env = {}
     if pi_command ~= "" then
         provider_env.PI_ACP_PI_COMMAND = pi_command
